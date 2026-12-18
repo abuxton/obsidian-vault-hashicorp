@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Mistake in the HashiCorp docs content
+    url: https://github.com/hashicorp/web-unified-docs/issues
+    about: Errors in the documentation text belong upstream; this repo only imports it.

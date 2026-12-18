@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest coverage, organisation or agent features for the brain
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like the brain to do
+      description: The problem or use case, for people in Obsidian or for agents.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested approach
+      description: Config, importer or organiser changes you have in mind. Remember generated notes are never edited by hand.

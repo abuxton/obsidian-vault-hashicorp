@@ -5,6 +5,12 @@ description = "Build an Obsidian vault (a reusable 'brain') from hashicorp/web-u
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6.0"]
+license = { text = "MIT" }
+keywords = ["obsidian", "hashicorp", "terraform", "vault", "documentation", "llms-txt"]
+
+[project.urls]
+Repository = "https://github.com/abuxton/obsidian-vault-hashicorp"
+Issues = "https://github.com/abuxton/obsidian-vault-hashicorp/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.5"]
