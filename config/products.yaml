@@ -1,0 +1,112 @@
+# Which parts of hashicorp/web-unified-docs go into the brain, and how they are
+# labelled. This is the only file you normally edit to change coverage.
+#
+# - `upstream`: where to fetch docs from.
+# - `groups`:   curated groupings shown on the Home note.
+# - `products`: one entry per developer.hashicorp.com product slug. The slug is
+#               also the top-level folder in brain/.
+# - `sources`:  one entry per folder under upstream `content/`. Several sources
+#               can feed one product (for example Terraform has CLI, HCP
+#               Terraform, Enterprise, plugin SDKs and more).
+#
+# Source fields:
+#   product      product slug (URL prefix and brain/ folder)
+#   versioned    true if upstream keeps one folder per version (we take latest)
+#   content_dir  folder inside the (version) folder that holds the .mdx files
+#   editions     edition tags added to every note from this source:
+#                community | enterprise | hcp
+#   label        human label used on hubs
+#   enabled      set false to skip a source
+
+upstream:
+  repo: https://github.com/hashicorp/web-unified-docs.git
+  ref: main
+  site: https://developer.hashicorp.com
+
+groups:
+  - id: infrastructure
+    title: Infrastructure automation
+    products: [terraform, packer, nomad, vagrant]
+  - id: security
+    title: Security and identity
+    products: [vault, vault-radar, boundary, sentinel]
+  - id: networking
+    title: Networking
+    products: [consul]
+  - id: platform
+    title: HashiCorp Cloud Platform
+    products: [hcp]
+  - id: guidance
+    title: Guidance and patterns
+    products: [validated-designs, well-architected-framework]
+
+products:
+  terraform:
+    title: Terraform
+    description: Infrastructure as code. CLI, configuration language, HCP Terraform, Terraform Enterprise, providers and plugin SDKs.
+  packer:
+    title: Packer
+    description: Build identical machine images for multiple platforms from a single configuration.
+  nomad:
+    title: Nomad
+    description: Schedule and orchestrate containers and non-containerized workloads.
+  vagrant:
+    title: Vagrant
+    description: Build and manage portable development environments.
+  vault:
+    title: Vault
+    description: Secrets management, encryption as a service and identity-based access.
+  vault-radar:
+    title: Vault Radar
+    description: Detect and remediate leaked secrets (HCP).
+  boundary:
+    title: Boundary
+    description: Identity-based access to hosts and services.
+  sentinel:
+    title: Sentinel
+    description: Policy as code framework used across HashiCorp Enterprise products.
+  consul:
+    title: Consul
+    description: Service discovery, service mesh and network automation.
+  hcp:
+    title: HashiCorp Cloud Platform
+    description: The HCP portal, organizations, IAM, networking (HVN) and managed services.
+  validated-designs:
+    title: HashiCorp Validated Designs
+    description: Opinionated, field-tested reference designs and operating guides.
+  well-architected-framework:
+    title: Well-Architected Framework
+    description: Principles and practices for running HashiCorp products well.
+
+sources:
+  # --- Terraform family -------------------------------------------------------
+  - {id: terraform, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Terraform CLI and language}
+  - {id: terraform-docs-common, product: terraform, versioned: false, content_dir: docs, editions: [hcp], label: HCP Terraform and shared docs}
+  - {id: terraform-enterprise, product: terraform, versioned: true, content_dir: docs, editions: [enterprise], label: Terraform Enterprise}
+  - {id: terraform-docs-agents, product: terraform, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: HCP Terraform agents}
+  - {id: terraform-cdk, product: terraform, versioned: true, content_dir: docs, editions: [community], label: CDK for Terraform}
+  - {id: terraform-mcp-server, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Terraform MCP server}
+  - {id: terraform-migrate, product: terraform, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: Terraform migrate}
+  - {id: terraform-policy, product: terraform, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: Terraform policy}
+  - {id: terraform-tfctl-cli, product: terraform, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: tfctl CLI}
+  - {id: terraform-plugin-framework, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Plugin Framework}
+  - {id: terraform-plugin-sdk, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Plugin SDKv2}
+  - {id: terraform-plugin-log, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Plugin logging}
+  - {id: terraform-plugin-mux, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Plugin mux}
+  - {id: terraform-plugin-testing, product: terraform, versioned: true, content_dir: docs, editions: [community], label: Plugin testing}
+  # --- Other self-managed products --------------------------------------------
+  - {id: packer, product: packer, versioned: true, content_dir: content, editions: [community], label: Packer}
+  - {id: nomad, product: nomad, versioned: true, content_dir: content, editions: [community, enterprise], label: Nomad}
+  - {id: vagrant, product: vagrant, versioned: true, content_dir: content, editions: [community], label: Vagrant}
+  - {id: vault, product: vault, versioned: true, content_dir: content, editions: [community, enterprise], label: Vault}
+  - {id: boundary, product: boundary, versioned: true, content_dir: content, editions: [community, enterprise], label: Boundary}
+  - {id: consul, product: consul, versioned: true, content_dir: content, editions: [community, enterprise], label: Consul}
+  - {id: sentinel, product: sentinel, versioned: true, content_dir: content/sentinel, editions: [enterprise], label: Sentinel}
+  # --- HCP / SaaS ------------------------------------------------------------
+  - {id: hcp-docs, product: hcp, versioned: false, content_dir: content, editions: [hcp], label: HCP}
+  - {id: vault-hcp, product: vault, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Dedicated}
+  - {id: boundary-hcp, product: boundary, versioned: false, content_dir: docs, editions: [hcp], label: HCP Boundary}
+  - {id: vault-radar-hcp, product: vault-radar, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Radar}
+  # --- Guidance --------------------------------------------------------------
+  - {id: validated-designs, product: validated-designs, versioned: false, content_dir: docs/docs, editions: [], label: Validated designs}
+  - {id: well-architected-framework, product: well-architected-framework, versioned: false, content_dir: docs/docs, editions: [], label: Well-Architected Framework}

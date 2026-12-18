@@ -1,0 +1,11 @@
+{
+  "newLinkFormat": "absolute",
+  "useMarkdownLinks": false,
+  "alwaysUpdateLinks": false,
+  "showUnsupportedFiles": false,
+  "userIgnoreFilters": [
+    "_meta/"
+  ],
+  "propertiesInDocument": "visible",
+  "readableLineLength": true
+}
