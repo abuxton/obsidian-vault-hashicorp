@@ -100,3 +100,19 @@ def test_hvd_notes_get_lighter_product_colour_first(tmp_path):
     assert TAX.hvd_color("vault") != TAX.product_colors["vault"]
     css = (tmp_path / ".obsidian/snippets/hcbrain.css").read_text()
     assert css.index('data-path^="validated-designs/vault"]') < css.index('data-path^="validated-designs/vault-radar"]')
+
+
+def test_graph_shows_tags_by_default_but_respects_user_change(tmp_path):
+    import json
+
+    org = Organiser(TAX, {})
+    graph_path = tmp_path / ".obsidian/graph.json"
+    graph_path.parent.mkdir(parents=True)
+    graph_path.write_text(json.dumps({"showTags": False, "scale": 2}))  # vault built before this change
+    org.write_obsidian(tmp_path)
+    graph = json.loads(graph_path.read_text())
+    assert graph["showTags"] is True and graph["scale"] == 2
+    graph["showTags"] = False  # user turns tags off in Obsidian
+    graph_path.write_text(json.dumps(graph))
+    org.write_obsidian(tmp_path)
+    assert json.loads(graph_path.read_text())["showTags"] is False

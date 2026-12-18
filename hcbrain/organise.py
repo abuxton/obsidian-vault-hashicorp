@@ -31,6 +31,10 @@ import yaml
 from .config import REPO_ROOT
 
 DEFAULT_TAXONOMY = REPO_ROOT / "config" / "taxonomy.yaml"
+# Graph settings the brain starts with. Bump the version to re-apply them once
+# to existing vaults; users' later changes in Obsidian are kept otherwise.
+GRAPH_DEFAULTS = {"showTags": True, "hideUnresolved": True}
+GRAPH_DEFAULTS_VERSION = 2
 TUTORIAL_LINK_RE = re.compile(
     r"\[(?P<text>[^\]\n]*)\]\((?P<url>https://developer\.hashicorp\.com/(?P<product>[a-z0-9-]+)/tutorials(?:/[^)\s#?]*)?)[^)]*\)"
 )
@@ -186,8 +190,15 @@ class Organiser:
             for slug, color in self.tax.product_colors.items()
         ]
         graph["colorGroups"] = groups
-        graph.setdefault("showTags", False)
-        graph.setdefault("hideUnresolved", True)
+        # Defaults are applied once per GRAPH_DEFAULTS_VERSION (tracked in
+        # .obsidian/hcbrain.json), so a setting changed later in Obsidian sticks.
+        state_path = cfg / "hcbrain.json"
+        state = _read_json(state_path)
+        if state.get("graphDefaultsVersion", 0) < GRAPH_DEFAULTS_VERSION:
+            graph.update(GRAPH_DEFAULTS)
+            state["graphDefaultsVersion"] = GRAPH_DEFAULTS_VERSION
+            state_path.write_text(json.dumps(state, indent=2) + "\n")
+            written.append(".obsidian/hcbrain.json")
         graph_path.write_text(json.dumps(graph, indent=2) + "\n")
         written.append(".obsidian/graph.json")
 

@@ -77,7 +77,8 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
   (`hvd_lighten` in the taxonomy), so HVD material stands out by product. A CSS
   snippet colouring product folders and `product/`, `type/` and `edition/`
   tags. Written into `.obsidian/` by merging, so other graph settings you change
-  in Obsidian survive a rebuild.
+  in Obsidian survive a rebuild. The graph starts with tags shown
+  (`showTags`); these defaults are applied once, so switching them off sticks.
 
 ## Certification study guides
 
