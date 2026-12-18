@@ -1,0 +1,34 @@
+name: Bug report
+description: The importer, organiser or a make target does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a mistake in the HashiCorp documentation itself, report it upstream at
+        [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs/issues).
+        Here, report problems with how this tool imports, converts or organises it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got. Paste errors as text.
+      placeholder: make sync PRODUCTS=vault ...
+    validations:
+      required: true
+  - type: input
+    id: note
+    attributes:
+      label: Affected note or docs URL
+      description: The note path in brain/ or the developer.hashicorp.com page, if it is about one page.
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, `uv --version`, Obsidian version, and the commit of this repo (`git rev-parse --short HEAD`).
+  - type: textarea
+    id: report
+    attributes:
+      label: Build report
+      description: Relevant lines from brain/_meta/build-report.md, if a build ran.
+      render: markdown

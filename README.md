@@ -117,9 +117,19 @@ This repository holds only the importer and the tooling that organises the
 vault. The generated notes are never committed: `brain/` is git-ignored apart
 from the hand-written guide files, and everyone builds the vault locally with
 `make sync`. The certification study guides are fetched from
-developer.hashicorp.com at build time (cached in `.cache/certifications`). The notes are derived from hashicorp/web-unified-docs, which is
-licensed under the
+developer.hashicorp.com at build time (cached in `.cache/certifications`).
+
+## Licence
+
+The tooling in this repository (the `hcbrain` importer, organiser, config and
+guide files) is released under the [MIT License](LICENSE).
+
+The vault it builds is not. Its notes are derived from
+hashicorp/web-unified-docs and developer.hashicorp.com, which HashiCorp
+licenses under the
 [Business Source License 1.1](https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE).
+That is why the generated notes are built locally and never committed here.
+If you share a built vault, follow HashiCorp's licence terms.
 
 ## Status
 
