@@ -19,8 +19,7 @@ dev = ["pytest>=8", "ruff>=0.5"]
 package = false
 
 [tool.uv.sources]
-# Pinned to a commit until docsbrain v0.1.0 is tagged; then use tag = "v0.1.0".
-docsbrain = { git = "https://github.com/abuxton/obsidian-vault-docsbrain", rev = "e29689af64c2a823ac44d9075ac7fb9b1033319f" }
+docsbrain = { git = "https://github.com/abuxton/obsidian-vault-docsbrain", tag = "v0.1.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
