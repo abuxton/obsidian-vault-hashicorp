@@ -29,7 +29,7 @@ Run these steps in order on the user's machine. Each one is safe to repeat. Stop
 
    If the folder already exists, `cd` into it and run `git pull --ff-only` instead.
 
-3. **Install dependencies.** `make setup` (runs `uv sync`).
+3. **Install dependencies.** `make setup` (runs `uv sync`, which also installs the docsbrain importer).
 
 4. **Build the brain.** `make sync` fetches upstream docs and writes every product into `brain/` (about 6,000 notes, under a minute on a fast connection, about 60 MB). For a quick first try use `make sync PRODUCTS=vault,terraform`. When it finishes, `brain/Home.md` exists and `brain/_meta/build-report.md` lists any warnings.
 

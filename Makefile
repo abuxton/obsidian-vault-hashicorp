@@ -14,29 +14,29 @@ setup: ## Install Python and dependencies (uv sync)
 	$(UV) sync
 
 sync: ## Fetch upstream and rebuild the brain (PRODUCTS=vault,terraform to limit)
-	$(UV) run hcbrain sync $(ARGS)
+	$(UV) run docsbrain sync $(ARGS)
 
 fetch: ## Update the cached upstream clone only
-	$(UV) run hcbrain fetch $(ARGS)
+	$(UV) run docsbrain fetch $(ARGS)
 
 build: ## Rebuild the brain from the cached upstream, no network
-	$(UV) run hcbrain build $(ARGS)
+	$(UV) run docsbrain build $(ARGS)
 
 status: ## Show which upstream versions would be imported
-	$(UV) run hcbrain status
+	$(UV) run docsbrain status
 
 open: ## Open brain/ in Obsidian. Alone it only explains; Y=1 does it; add RESTART=1 to quit a running Obsidian (macOS)
-	@$(UV) run --quiet hcbrain open $(if $(or $(Y),$(YES)),--yes,) $(if $(or $(RESTART),$(R)),--restart,)
+	@$(UV) run --quiet docsbrain open $(if $(or $(Y),$(YES)),--yes,) $(if $(or $(RESTART),$(R)),--restart,)
 
 test: ## Run unit tests
 	$(UV) run pytest -q
 
 lint: ## Lint and check formatting
-	$(UV) run ruff check hcbrain tests
+	$(UV) run ruff check tests
 
 check: lint test ## Lint and test (what CI runs)
 
 clean: ## Remove the upstream cache and the virtualenv
-	rm -rf .cache .venv
+	rm -rf .cache .venv .pytest_cache .ruff_cache
 
 .PHONY: help setup sync fetch build status open test lint check clean

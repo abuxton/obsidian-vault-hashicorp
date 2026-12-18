@@ -10,8 +10,8 @@ config instead.
 Install [uv](https://docs.astral.sh/uv/) (`brew install uv`), then:
 
 ```sh
-make setup                 # uv sync: Python 3.12, PyYAML, pytest, ruff in .venv
-make check                 # lint + unit tests (what CI runs), no network
+make setup                 # uv sync: Python 3.12, docsbrain, pytest, ruff in .venv
+make check                 # lint + config tests (what CI runs), no network
 make sync PRODUCTS=vault   # real build of one product
 ```
 
@@ -21,29 +21,29 @@ commit the updated `uv.lock`.
 ## Repository layout
 
 ```
-config/products.yaml   products, groups and upstream sources (edit this to change coverage)
-config/taxonomy.yaml   types, edition rules, colours and related products (the organiser)
-config/certifications.yaml  which certification study guides are imported
-hcbrain/
-  cli.py               orchestrator: sync / fetch / build / status
-  upstream.py          blobless + sparse git clone of web-unified-docs
-  versions.py          "latest version" rules, ported from upstream
-  mdx.py               MDX -> Obsidian Markdown (partials, directives, components)
-  links.py             URL <-> note mapping, redirects, link rewriting
-  build.py             writes notes, hubs, Home and _meta, cleans stale files
-  organise.py          types, editions, cross-references, colours (.obsidian config)
-  certifications.py    fetches certification study guides from developer.hashicorp.com
-tests/                 pytest unit tests (no network)
+config/brain.yaml      brain name, upstream, licence, adapter options (certification
+                       study guides), groups, products and their upstream sources
+config/taxonomy.yaml   types, edition rules, collections (validated designs),
+                       colours and related products (the organiser)
+tests/                 checks that the config loads and hangs together (no network)
 brain/                 the Obsidian vault (generated, plus AGENTS.md and .obsidian/app.json etc.)
 docs/                  usage and design docs
+```
+
+The importer is [docsbrain](https://github.com/abuxton/obsidian-vault-docsbrain), installed by uv from a
+tagged release (see `[tool.uv.sources]` in `pyproject.toml`). Converter, link
+and hub changes go there, with their unit tests; this repository only pins the
+version. To try a local docsbrain checkout, point the source at it:
+
+```sh
+uv add --editable ../obsidian-vault-docsbrain   # undo with: git checkout pyproject.toml uv.lock && uv sync
 ```
 
 ## Workflow
 
 1. Create a branch.
-2. Make the change, with a unit test in `tests/` for converter or link changes.
-   Tests use tiny inline MDX snippets; copy the shape of an upstream snippet
-   that misbehaves, not the whole page.
+2. Make the change. Converter or link bugs are fixed in docsbrain, with a
+   unit test there; then bump the pinned tag here.
 3. Run `make check`.
 4. Run a real build for an affected product, for example
    `make sync PRODUCTS=terraform`, and look at:
@@ -58,7 +58,7 @@ docs/                  usage and design docs
 `make status` lists upstream folders that the config does not
 cover. To add one:
 
-1. If it is a new product, add it under `products:` (slug = the URL prefix on
+1. If it is a new product, add it under `products:` in `config/brain.yaml` (slug = the URL prefix on
    developer.hashicorp.com) and put it in a `groups:` entry.
 2. Add a `sources:` entry:
    - `id`: the folder name under upstream `content/`;
@@ -86,7 +86,6 @@ cover. To add one:
 
 ## Style
 
-- Python 3.10+ (uv pins 3.12 via `.python-version`), standard library plus
-  PyYAML only for the importer.
-- `ruff` for linting (`make lint`), line length 120.
-- Keep the importer deterministic: same upstream commit, same output bytes.
+- Python 3.11+ (uv pins 3.12 via `.python-version`).
+- `ruff` for linting the tests (`make lint`), line length 120.
+- Keep config comments current: they are the documentation for each setting.

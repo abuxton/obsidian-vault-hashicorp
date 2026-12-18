@@ -15,9 +15,9 @@ Rules:
 
 1. Never hand-edit generated files in `brain/`. Only `brain/AGENTS.md`,
    `brain/.obsidian/app.json` and `core-plugins.json` are hand-written (graph
-   colours and the CSS snippet are generated). Change `hcbrain/` or `config/`
-   and rebuild.
-2. Converter or link changes need a unit test in `tests/` (no network).
+   colours and the CSS snippet are generated). Change `config/` and rebuild;
+   importer changes belong in docsbrain (https://github.com/abuxton/obsidian-vault-docsbrain).
+2. Config changes must keep `make check` green (`tests/test_config.py`).
 3. Run `make check` before committing, and a real build of an affected
    product (`make sync PRODUCTS=<slug>`), then check
    `brain/_meta/build-report.md`.

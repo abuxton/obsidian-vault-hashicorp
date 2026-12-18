@@ -1,0 +1,51 @@
+"""Checks that this brain's configuration loads and hangs together.
+
+The importer itself is tested in docsbrain; these tests only cover the files
+in config/, so a typo is caught before a build.
+"""
+
+from pathlib import Path
+
+from docsbrain.adapters import get_adapter
+from docsbrain.adapters.mdx.certifications import load_cert_config
+from docsbrain.core.config import load_config
+from docsbrain.core.organise import load_taxonomy
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config" / "brain.yaml"
+
+
+def test_config_loads():
+    config = load_config(CONFIG)
+    assert config.name == "hashicorp-brain"
+    assert config.adapter == "mdx"
+    assert get_adapter(config.adapter)
+    assert config.license.name == "BUSL-1.1"
+    assert config.enabled_products(), "no products enabled"
+
+
+def test_every_product_has_a_group_and_colour():
+    config = load_config(CONFIG)
+    for product in config.products.values():
+        assert product.group, f"{product.slug} has no group"
+        assert product.color.startswith("#"), f"{product.slug} has no colour"
+
+
+def test_taxonomy_names_known_products():
+    config = load_config(CONFIG)
+    taxonomy = load_taxonomy(config.taxonomy_path)
+    known = set(config.products)
+    assert taxonomy.types
+    for collection in taxonomy.collections:
+        assert collection.exclude <= known, f"{collection.id} excludes unknown products"
+    for edition in taxonomy.editions:
+        assert edition.products <= known, f"{edition.id} names unknown products"
+    for slug, related in taxonomy.related.items():
+        assert slug in known, f"related lists unknown product {slug}"
+        assert set(related) <= known, f"{slug} relates to unknown products"
+
+
+def test_certifications_config():
+    config = load_config(CONFIG)
+    certs = load_cert_config(config.adapter_options.get("certifications", {}))
+    assert certs is not None

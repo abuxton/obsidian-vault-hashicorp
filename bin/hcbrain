@@ -1,5 +1,0 @@
-#!/usr/bin/env sh
-# Run the orchestrator from anywhere: bin/hcbrain sync --products vault
-set -e
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-exec uv run --project "$ROOT" hcbrain "$@"

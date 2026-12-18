@@ -1,0 +1,153 @@
+# The HashiCorp docs brain, built with docsbrain (https://github.com/abuxton/obsidian-vault-docsbrain).
+# This file says what to import from hashicorp/web-unified-docs and how to label it.
+#
+# - upstream: where the docs come from (and where the clone is kept).
+# - license:  the docs content licence; every note carries this attribution.
+# - adapter:  `mdx` reads the web-unified-docs layout; options below.
+# - groups:   sections of the Home note, in order.
+# - products: one entry per developer.hashicorp.com product slug (also the folder in brain/).
+#             `sources` lists the upstream content/ folders that feed the product:
+#               id           folder under content/
+#               versioned    true if upstream keeps one folder per version (we take the latest)
+#               content_dir  folder inside the (version) folder that holds the .mdx files
+#               editions     edition tags on every note: community | enterprise | hcp
+#               label        name on hubs
+#               enabled      false to skip
+
+brain:
+  name: hashicorp-brain
+  title: HashiCorp docs brain
+  taxonomy: taxonomy.yaml
+upstream:
+  repo: https://github.com/hashicorp/web-unified-docs.git
+  ref: main
+  site: https://developer.hashicorp.com
+  raw: https://raw.githubusercontent.com/hashicorp/web-unified-docs/{ref}/
+  clone_dir: .cache/web-unified-docs
+license:
+  name: BUSL-1.1
+  url: https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE
+  holder: IBM Corp.
+  notice: The documentation in this vault is generated from hashicorp/web-unified-docs, which IBM Corp. (HashiCorp)
+    licenses under the Business Source License 1.1. If you share a built vault, follow those licence terms. This
+    vault is not affiliated with or endorsed by HashiCorp or IBM.
+obsidian:
+  legacy_names:
+  - hcbrain
+adapter:
+  name: mdx
+  options:
+    tutorials: true
+    certifications:
+      enabled: true
+      index: /certifications
+      include: (study|review)
+      exclude: (questions|practice|update)
+      extra: []
+groups:
+- {id: infrastructure, title: Infrastructure automation}
+- {id: security, title: Security and identity}
+- {id: networking, title: Networking}
+- {id: platform, title: HashiCorp Cloud Platform}
+- {id: guidance, title: Guidance and patterns}
+products:
+  terraform:
+    title: Terraform
+    description: Infrastructure as code. CLI, configuration language, HCP Terraform, Terraform Enterprise, providers
+      and plugin SDKs.
+    group: infrastructure
+    color: '#7B42BC'
+    sources:
+    - {id: terraform, versioned: true, content_dir: docs, editions: [community], label: Terraform CLI and language}
+    - {id: terraform-docs-common, versioned: false, content_dir: docs, editions: [hcp], label: HCP Terraform and shared docs}
+    - {id: terraform-enterprise, versioned: true, content_dir: docs, editions: [enterprise], label: Terraform Enterprise}
+    - {id: terraform-docs-agents, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: HCP Terraform agents}
+    - {id: terraform-cdk, versioned: true, content_dir: docs, editions: [community], label: CDK for Terraform}
+    - {id: terraform-mcp-server, versioned: true, content_dir: docs, editions: [community], label: Terraform MCP server}
+    - {id: terraform-migrate, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: Terraform migrate}
+    - {id: terraform-policy, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: Terraform policy}
+    - {id: terraform-tfctl-cli, versioned: true, content_dir: docs, editions: [hcp, enterprise], label: tfctl CLI}
+    - {id: terraform-plugin-framework, versioned: true, content_dir: docs, editions: [community], label: Plugin Framework}
+    - {id: terraform-plugin-sdk, versioned: true, content_dir: docs, editions: [community], label: Plugin SDKv2}
+    - {id: terraform-plugin-log, versioned: true, content_dir: docs, editions: [community], label: Plugin logging}
+    - {id: terraform-plugin-mux, versioned: true, content_dir: docs, editions: [community], label: Plugin mux}
+    - {id: terraform-plugin-testing, versioned: true, content_dir: docs, editions: [community], label: Plugin testing}
+  packer:
+    title: Packer
+    description: Build identical machine images for multiple platforms from a single configuration.
+    group: infrastructure
+    color: '#02A8EF'
+    sources:
+    - {id: packer, versioned: true, content_dir: content, editions: [community], label: Packer}
+  nomad:
+    title: Nomad
+    description: Schedule and orchestrate containers and non-containerized workloads.
+    group: infrastructure
+    color: '#06D092'
+    sources:
+    - {id: nomad, versioned: true, content_dir: content, editions: [community, enterprise], label: Nomad}
+  vagrant:
+    title: Vagrant
+    description: Build and manage portable development environments.
+    group: infrastructure
+    color: '#1868F2'
+    sources:
+    - {id: vagrant, versioned: true, content_dir: content, editions: [community], label: Vagrant}
+  vault:
+    title: Vault
+    description: Secrets management, encryption as a service and identity-based access.
+    group: security
+    color: '#FFCF25'
+    sources:
+    - {id: vault, versioned: true, content_dir: content, editions: [community, enterprise], label: Vault}
+    - {id: vault-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Dedicated}
+  vault-radar:
+    title: Vault Radar
+    description: Detect and remediate leaked secrets (HCP).
+    group: security
+    color: '#FFB000'
+    sources:
+    - {id: vault-radar-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Radar}
+  boundary:
+    title: Boundary
+    description: Identity-based access to hosts and services.
+    group: security
+    color: '#F24C53'
+    sources:
+    - {id: boundary, versioned: true, content_dir: content, editions: [community, enterprise], label: Boundary}
+    - {id: boundary-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Boundary}
+  sentinel:
+    title: Sentinel
+    description: Policy as code framework used across HashiCorp Enterprise products.
+    group: security
+    color: '#2E71E5'
+    sources:
+    - {id: sentinel, versioned: true, content_dir: content/sentinel, editions: [enterprise], label: Sentinel}
+  consul:
+    title: Consul
+    description: Service discovery, service mesh and network automation.
+    group: networking
+    color: '#E03875'
+    sources:
+    - {id: consul, versioned: true, content_dir: content, editions: [community, enterprise], label: Consul}
+  hcp:
+    title: HashiCorp Cloud Platform
+    description: The HCP portal, organizations, IAM, networking (HVN) and managed services.
+    group: platform
+    color: '#9AA3AF'
+    sources:
+    - {id: hcp-docs, versioned: false, content_dir: content, editions: [hcp], label: HCP}
+  validated-designs:
+    title: HashiCorp Validated Designs
+    description: Opinionated, field-tested reference designs and operating guides.
+    group: guidance
+    color: '#14B8A6'
+    sources:
+    - {id: validated-designs, versioned: false, content_dir: docs/docs, editions: [], label: Validated designs}
+  well-architected-framework:
+    title: Well-Architected Framework
+    description: Principles and practices for running HashiCorp products well.
+    group: guidance
+    color: '#64748B'
+    sources:
+    - {id: well-architected-framework, versioned: false, content_dir: docs/docs, editions: [], label: Well-Architected Framework}

@@ -10,6 +10,15 @@
   notes are built locally and never committed.
 - Curated structure: hubs, groups, tags, properties and cross-links.
 
+## Tooling
+
+The importer is [docsbrain](https://github.com/abuxton/obsidian-vault-docsbrain), a generic toolkit with one adapter
+per docs layout. This brain uses its `mdx` adapter. This repository holds
+`config/brain.yaml` and `config/taxonomy.yaml`, which say what to import and
+how to organise it, plus the hand-written guide files. Earlier versions carried
+their own copy of the importer; the vault it builds is the same, except that
+navigation hubs no longer collide with product hubs and `/img` links resolve.
+
 ## Upstream facts the importer relies on
 
 From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs):
@@ -18,9 +27,9 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
   versioned sources and `content/<source>/<content_dir>/...` otherwise. There are
   ~84k `.mdx` files because every version is kept.
 - `productConfig.mjs` lists each source's `contentDir`, `productSlug` and
-  whether it is versioned. `config/products.yaml` mirrors what we need.
+  whether it is versioned. `config/brain.yaml` mirrors what we need.
 - `scripts/prebuild/gather-version-metadata.mjs` decides the latest version;
-  `hcbrain/versions.py` ports it (newest stable wins, semver above Terraform
+  the docsbrain mdx adapter ports it (newest stable wins, semver above Terraform
   Enterprise date versions).
 - Navigation is in `data/<section>-nav-data.json` per source.
 - Partials use `@include` and resolve against `<content_dir root>/partials`, or
@@ -54,7 +63,7 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 
 ## Organiser
 
-`hcbrain/organise.py` runs inside every build, driven by
+The docsbrain organiser runs inside every build, driven by
 `config/taxonomy.yaml`:
 
 - **Types.** The first regex that matches a page's URL below the product slug
@@ -74,7 +83,7 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
   `_hubs/All - Certifications`, all linked from Home.
 - **Colours.** Graph colour groups per product (hubs in white). Validated
   Design notes about a product use that product's colour a shade lighter
-  (`hvd_lighten` in the taxonomy), so HVD material stands out by product. A CSS
+  (the `hvd` collection's `lighten` in the taxonomy), so HVD material stands out by product. A CSS
   snippet colouring product folders and `product/`, `type/` and `edition/`
   tags. Written into `.obsidian/` by merging, so other graph settings you change
   in Obsidian survive a rebuild. The graph starts with tags shown
@@ -82,14 +91,14 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 
 ## Certification study guides
 
-`hcbrain/certifications.py` imports only the certification study material, as
+The mdx adapter's certification importer imports only the certification study material, as
 agreed: from developer.hashicorp.com/certifications it follows each
 certification to its tutorial collection and imports pages whose slug matches
-`study` or `review` (`config/certifications.yaml`). The article HTML is
+`study` or `review` (`adapter.certifications` in `config/brain.yaml`). The article HTML is
 converted to Markdown, links to docs become wikilinks (links pinned to an older
 docs version go to the latest note), and every docs note a guide links to gets a
 `study_guides` property pointing back. Pages are cached in
-`.cache/certifications`, so offline builds reuse the last copy. All other
+`.cache/hashicorp-brain/certifications`, so offline builds reuse the last copy. All other
 tutorials remain external links.
 
 ## Known gaps

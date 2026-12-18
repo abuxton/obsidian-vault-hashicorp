@@ -1,7 +1,7 @@
 # Usage
 
-The orchestrator is the `hcbrain` Python package, managed with
-[uv](https://docs.astral.sh/uv/). `make` is the front door:
+The orchestrator is the `docsbrain` command from [docsbrain](https://github.com/abuxton/obsidian-vault-docsbrain),
+installed by [uv](https://docs.astral.sh/uv/) as a dependency of this repository. `make` is the front door:
 
 ```sh
 make setup                           # once: uv sync (Python + dependencies)
@@ -12,8 +12,7 @@ make help                            # every target
 For options make does not expose, call the command directly:
 
 ```sh
-uv run hcbrain <command> [options]
-bin/hcbrain <command> [options]      # same thing, from any directory
+uv run docsbrain <command> [options]    # from the repository folder; it reads config/brain.yaml
 ```
 
 ## Commands
@@ -24,7 +23,7 @@ bin/hcbrain <command> [options]      # same thing, from any directory
 | `fetch` | Update the cached upstream clone only. |
 | `build` | Rebuild from the cached clone without touching the network. |
 | `open` | Open `brain/` in the Obsidian app at Home. On its own it changes nothing: it prints what it would do on this machine. With `-y` (`make open Y=1`) it adds `brain/` to Obsidian's vault list (`obsidian.json`) and opens it. Obsidian must be closed the first time, because it only reads its vault list at start-up; `--restart` (`make open Y=1 RESTART=1`) quits it for you on macOS. |
-| `status` | Print each source and the version that would be imported, and any upstream folders that `config/products.yaml` does not cover. |
+| `status` | Print each source and the version that would be imported, and any upstream folders that `config/brain.yaml` does not cover. |
 
 ## Options
 
@@ -32,10 +31,9 @@ bin/hcbrain <command> [options]      # same thing, from any directory
 | --- | --- | --- |
 | `-p, --products vault,terraform` | all | Only import these product slugs. Other products already in `brain/` are left alone. |
 | `-o, --out PATH` | `brain/` | Vault folder to write to. |
-| `--cache PATH` | `.cache/web-unified-docs` | Where the upstream clone lives. |
-| `--ref BRANCH` | `main` (from config) | Upstream branch to build from. |
+| `--cache PATH` | `.cache/` | Where upstream data lives (the clone is `.cache/web-unified-docs`, set by `upstream.clone_dir`). |
 | `--offline` | off | Use the cached clone even for `sync`. |
-| `-c, --config FILE` | `config/products.yaml` | Products and sources to import. |
+| `-c, --config FILE` | `config/brain.yaml` | Products, sources and adapter options. |
 | `-v, --verbose` | off | Debug logging, including every git command. |
 
 Make targets accept `PRODUCTS=`: `make sync PRODUCTS=vault,consul`.
@@ -44,7 +42,7 @@ Make targets accept `PRODUCTS=`: `make sync PRODUCTS=vault,consul`.
 
 1. **Fetch.** A shallow, blobless clone of web-unified-docs (no file contents
    yet). Later runs fetch only the newest commit.
-2. **Pick versions.** For each source in `config/products.yaml`, list the
+2. **Pick versions.** For each source in `config/brain.yaml`, list the
    version folders from git and choose the latest stable one, using the same
    rules as upstream's `gather-version-metadata.mjs`.
 3. **Sparse checkout.** Download only those version folders plus shared
@@ -90,7 +88,7 @@ really changed. Generated notes are git-ignored and never committed.
 - **`git` errors on fetch**: delete `.cache/` (`rm -rf .cache`) and run `sync`
   again; the clone is disposable.
 - **A product is missing**: run `make status`. If upstream added a
-  new folder it is listed under "not in config/products.yaml"; add a source for
+  new folder it is listed as not covered by the config; add a source for
   it (see [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-product-or-source)).
 - **Obsidian shows raw HTML or odd blocks**: check the page's `upstream_path`
-  and open an issue with the snippet; the converter is in `hcbrain/mdx.py`.
+  and open an issue with the snippet; the converter is the `mdx` adapter in docsbrain.

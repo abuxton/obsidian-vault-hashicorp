@@ -1,103 +1,151 @@
-# How the organiser groups, tags, colours and cross-references notes.
-# Read by hcbrain/organise.py on every build; edit and rebuild to change.
+# How docsbrain groups, tags, colours and cross-references this brain's notes.
+# Read on every build; edit and rebuild to change.
 #
-# types:     what kind of page a note is. The first rule whose regex matches
-#            the page URL path (e.g. /vault/api-docs/secret/kv) wins. Each
-#            note gets `type: <id>` and a `type/<id>` tag; product hubs list
-#            notes by type, and Home links each type across products.
-# editions:  extra edition tags from the URL, on top of the source's editions.
-# colors:    product colours (graph, file explorer, tags), type colours
-#            (tag pills), and a lighter product shade for Validated Designs.
-#            Hex RGB.
-# related:   products shown as "Related products" on each other's hubs.
+# types:       what kind of page a note is. The first rule whose regex matches the page path
+#              below the product (e.g. /api-docs/secret/kv) wins. `color` colours its tag.
+# editions:    edition tags. Sources give their editions in brain.yaml; `match` adds an edition
+#              from the URL path.
+# collections: a product whose pages are about other products. Validated Designs notes get
+#              `hvd/<product>` tags, a link to that product and its colour a shade lighter.
+# related:     products shown as "Related products" on each other's hubs.
+# Product colours are set per product in brain.yaml.
 
 types:
-  - id: release-notes
-    title: Release notes and changes
-    match: '/(release-notes|releases|changelog|updates|important-changes|deprecat\w*)(/|$)'
-  - id: api
-    title: API reference
-    match: '/(api-docs|api-reference|api)(/|$)'
-  - id: cli
-    title: CLI reference
-    match: '/(commands|cli|tfctl-cli)(/|$)'
-  - id: client
-    title: Clients, agents, SDKs and plugins
-    match: '/(plugin|plugins|cdktf|sdk|sdkv2|client|clients|libraries|client-libraries|agent-and-proxy|agent|proxy|mcp-server|vso|csi)(/|$)'
-  - id: install
-    title: Install, deploy and upgrade
-    match: '/(install|installation|installation-guide|get-started|getting-started|get-vault|quick-start|deploy|deployment|upgrade|upgrading|migrate|migration)(/|$)'
-  - id: configuration
-    title: Configuration
-    match: '/(configuration|config|configure|settings|job-specification|agent-config)(/|$)'
-  - id: concepts
-    title: Concepts and architecture
-    match: '/(concepts|about|about-vault|intro|what-is|architecture|internals|how-\w+-works|overview|domain-model|glossary)(/|$)'
-  - id: security
-    title: Security, identity and policy
-    match: '/(secure|security|auth|iam|acl|policy|policies|policy-enforcement|identity|users-teams-organizations|permissions|rbac)(/|$)'
-  - id: integrations
-    title: Integrations and platforms
-    match: '/(integrations?|platform|k8s|kubernetes|aws|azure|gcp|vcs|run-tasks|north-south|east-west|connect)(/|$)'
-  - id: operations
-    title: Operate, monitor and troubleshoot
-    match: '/(monitor|monitoring|telemetry|troubleshoot|troubleshooting|sysadmin|operations|operating-guides?|administration-guide|observability|audit|logs|backup|recovery|replication|manage|admin|maintenance)(/|$)'
-  - id: reference
-    title: Language and reference
-    match: '/(reference|language|functions|syntax|templates|block|expressions|specification)(/|$)'
-  - id: guides
-    title: Features and guides
-    match: '.'
-
+- id: release-notes
+  title: Release notes and changes
+  match: /(release-notes|releases|changelog|updates|important-changes|deprecat\w*)(/|$)
+  color: '#94A3B8'
+- id: api
+  title: API reference
+  match: /(api-docs|api-reference|api)(/|$)
+  color: '#0EA5E9'
+- id: cli
+  title: CLI reference
+  match: /(commands|cli|tfctl-cli)(/|$)
+  color: '#22C55E'
+- id: client
+  title: Clients, agents, SDKs and plugins
+  match: /(plugin|plugins|cdktf|sdk|sdkv2|client|clients|libraries|client-libraries|agent-and-proxy|agent|proxy|mcp-server|vso|csi)(/|$)
+  color: '#A855F7'
+- id: install
+  title: Install, deploy and upgrade
+  match: /(install|installation|installation-guide|get-started|getting-started|get-vault|quick-start|deploy|deployment|upgrade|upgrading|migrate|migration)(/|$)
+  color: '#F97316'
+- id: configuration
+  title: Configuration
+  match: /(configuration|config|configure|settings|job-specification|agent-config)(/|$)
+  color: '#EAB308'
+- id: concepts
+  title: Concepts and architecture
+  match: /(concepts|about|about-vault|intro|what-is|architecture|internals|how-\w+-works|overview|domain-model|glossary)(/|$)
+  color: '#3B82F6'
+- id: security
+  title: Security, identity and policy
+  match: /(secure|security|auth|iam|acl|policy|policies|policy-enforcement|identity|users-teams-organizations|permissions|rbac)(/|$)
+  color: '#EF4444'
+- id: integrations
+  title: Integrations and platforms
+  match: /(integrations?|platform|k8s|kubernetes|aws|azure|gcp|vcs|run-tasks|north-south|east-west|connect)(/|$)
+  color: '#14B8A6'
+- id: operations
+  title: Operate, monitor and troubleshoot
+  match: /(monitor|monitoring|telemetry|troubleshoot|troubleshooting|sysadmin|operations|operating-guides?|administration-guide|observability|audit|logs|backup|recovery|replication|manage|admin|maintenance)(/|$)
+  color: '#F59E0B'
+- id: reference
+  title: Language and reference
+  match: /(reference|language|functions|syntax|templates|block|expressions|specification)(/|$)
+  color: '#6366F1'
+- id: guides
+  title: Features and guides
+  match: .
+  color: '#64748B'
 editions:
-  enterprise: '/(enterprise)(/|$)'
-  hcp: '/(cloud|cloud-docs)(/|$)|^/hcp(/|$)'
-
+- id: community
+  title: Community edition
+  description: Self-managed, free and source-available editions.
+  color: '#10B981'
+- id: enterprise
+  title: Enterprise
+  description: Self-managed, licensed Enterprise editions and Enterprise-only features.
+  color: '#F43F5E'
+  match: /(enterprise)(/|$)
+- id: hcp
+  title: HCP (SaaS)
+  description: 'HashiCorp Cloud Platform: products HashiCorp runs for you as SaaS.'
+  color: '#0EA5E9'
+  match: /(cloud|cloud-docs)(/|$)|^/hcp(/|$)
+collections:
+- id: hvd
+  product: validated-designs
+  title: Validated designs
+  description: HashiCorp Validated Designs that cover this product.
+  lighten: 0.45
+  exclude:
+  - well-architected-framework
+home_heading: Guidance and learning
 colors:
-  products:
-    terraform: '#7B42BC'
-    vault: '#FFCF25'
-    consul: '#E03875'
-    nomad: '#06D092'
-    packer: '#02A8EF'
-    vagrant: '#1868F2'
-    boundary: '#F24C53'
-    vault-radar: '#FFB000'
-    sentinel: '#2E71E5'
-    hcp: '#9AA3AF'
-    validated-designs: '#14B8A6'
-    well-architected-framework: '#64748B'
-  # Validated Designs notes use their product's colour mixed with this much
-  # white (0 = same colour, 1 = white), in the graph, file explorer and tags.
-  hvd_lighten: 0.45
-  types:
-    release-notes: '#94A3B8'
-    api: '#0EA5E9'
-    cli: '#22C55E'
-    client: '#A855F7'
-    install: '#F97316'
-    configuration: '#EAB308'
-    concepts: '#3B82F6'
-    security: '#EF4444'
-    integrations: '#14B8A6'
-    operations: '#F59E0B'
-    reference: '#6366F1'
-    guides: '#64748B'
-  editions:
-    community: '#10B981'
-    enterprise: '#F43F5E'
-    hcp: '#0EA5E9'
-
+  family_step: 0
+  family_max: 0
 related:
-  terraform: [packer, sentinel, vault, hcp, validated-designs]
-  vault: [vault-radar, boundary, consul, terraform, hcp, validated-designs]
-  vault-radar: [vault, hcp]
-  boundary: [vault, consul, hcp, validated-designs]
-  consul: [vault, nomad, boundary, hcp, validated-designs]
-  nomad: [consul, vault, packer, validated-designs]
-  packer: [terraform, vagrant, hcp]
-  vagrant: [packer]
-  sentinel: [terraform, vault, consul, nomad]
-  hcp: [terraform, vault, vault-radar, boundary, packer, consul]
-  validated-designs: [terraform, vault, consul, nomad, boundary, vault-radar, well-architected-framework]
-  well-architected-framework: [validated-designs, terraform, vault]
+  terraform:
+  - packer
+  - sentinel
+  - vault
+  - hcp
+  - validated-designs
+  vault:
+  - vault-radar
+  - boundary
+  - consul
+  - terraform
+  - hcp
+  - validated-designs
+  vault-radar:
+  - vault
+  - hcp
+  boundary:
+  - vault
+  - consul
+  - hcp
+  - validated-designs
+  consul:
+  - vault
+  - nomad
+  - boundary
+  - hcp
+  - validated-designs
+  nomad:
+  - consul
+  - vault
+  - packer
+  - validated-designs
+  packer:
+  - terraform
+  - vagrant
+  - hcp
+  vagrant:
+  - packer
+  sentinel:
+  - terraform
+  - vault
+  - consul
+  - nomad
+  hcp:
+  - terraform
+  - vault
+  - vault-radar
+  - boundary
+  - packer
+  - consul
+  validated-designs:
+  - terraform
+  - vault
+  - consul
+  - nomad
+  - boundary
+  - vault-radar
+  - well-architected-framework
+  well-architected-framework:
+  - validated-designs
+  - terraform
+  - vault
