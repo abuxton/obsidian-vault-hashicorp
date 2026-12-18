@@ -27,6 +27,10 @@ linkable HashiCorp documentation.
   every resource linked to the matching docs note (and back). Other tutorials
   stay as external links, indexed per product.
 
+![Obsidian graph view of the HashiCorp docs brain, with tags shown](docs/images/graph.png)
+
+_Graph of notes generated from [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs), © HashiCorp, Inc., licensed under the [Business Source License 1.1](https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE)._
+
 ## Quick start
 
 **Using an AI agent?** Point it at [llms.txt](llms.txt). It has the full setup
