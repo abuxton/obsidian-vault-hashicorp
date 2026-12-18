@@ -154,11 +154,19 @@ class Linker:
         return urljoin(page_url, url)
 
     # -- rewriting -------------------------------------------------------
-    def rewrite_links(self, body: str, page_url: str, self_target: Target) -> str:
-        lines = body.split("\n")
-        return "\n".join(self._rewrite_line(line, page_url, self_target) for line in lines)
+    def rewrite_links(self, body: str, page_url: str, self_target: Target | None,
+                      follow_old_versions: bool = False) -> str:
+        """Rewrite every link in ``body``.
 
-    def _rewrite_line(self, line: str, page_url: str, self_target: Target) -> str:
+        ``follow_old_versions`` sends links pinned to an older version
+        (``/terraform/intro/v1.12.x/use-cases``) to the latest note when one
+        exists. Docs keep those links external on purpose; study guides use it.
+        """
+        lines = body.split("\n")
+        return "\n".join(self._rewrite_line(line, page_url, self_target, follow_old_versions) for line in lines)
+
+    def _rewrite_line(self, line: str, page_url: str, self_target: Target | None,
+                      follow_old_versions: bool = False) -> str:
         in_table = line.lstrip().startswith("|")
 
         def repl(m: re.Match) -> str:
@@ -181,6 +189,8 @@ class Linker:
                 path = "/" + "/".join(segments)
             if not any(VERSION_SEGMENT_RE.match(s) for s in segments):
                 target = self.resolve_path(path)
+            elif follow_old_versions:
+                target = self.resolve_path("/" + "/".join(s for s in segments if not VERSION_SEGMENT_RE.match(s)))
             if target is None:
                 if segments and not path.startswith(("/img", "/api/")):
                     self.stats["external"] += 1

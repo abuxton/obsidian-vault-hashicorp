@@ -17,6 +17,15 @@ linkable HashiCorp documentation.
   files.
 - **Curated structure**: a Home note, product hubs, navigation hubs that mirror
   the site's sidebars, groups, tags, properties, and wikilinks between pages.
+- **Organised and colourised**: every note gets a type (API, CLI, clients and
+  SDKs, install, configuration, concepts, security, integrations, operations,
+  reference, release notes), refined editions (Community, Enterprise, HCP),
+  cross-product hubs per type and edition, Validated Designs linked to their
+  products, and product colours in the graph, file explorer and tags.
+- **Certification study guides**: the learning paths and exam content lists for
+  each HashiCorp certification are imported from developer.hashicorp.com, with
+  every resource linked to the matching docs note (and back). Other tutorials
+  stay as external links, indexed per product.
 
 ## Quick start
 
@@ -46,13 +55,15 @@ Then open the `brain/` folder as a vault in Obsidian and start at **Home**.
 brain/
 ├── Home.md                       start here: products by group and edition
 ├── AGENTS.md                     how the vault is laid out (for agents and people)
-├── _hubs/                        product hubs and navigation hubs
+├── _hubs/                        product, navigation, type, edition, certification hubs
 ├── terraform/ vault/ consul/ ... one note per docs page, path = site URL
+│   └── tutorials/...             imported certification study guides
 └── _meta/                        index.jsonl, build.json, build-report.md
 ```
 
 Each note keeps the upstream title and description and adds properties
-(`product`, `source`, `section`, `edition`, `version`, `url`, `up`, `tags`).
+(`product`, `source`, `section`, `type`, `edition`, `version`, `url`, `up`,
+`related`, `study_guides`, `tags`).
 See [brain/AGENTS.md](brain/AGENTS.md) for the full schema.
 
 ## Documentation
@@ -76,6 +87,11 @@ The vault works with core Obsidian only. These community plugins make it nicer:
 | [Breadcrumbs](https://github.com/SkepticMystic/breadcrumbs) | Uses the `up` property to show Home > product > section trails |
 | [Omnisearch](https://github.com/scambier/obsidian-omnisearch) | Fast full-text search across ~6,000 notes |
 
+Colours come from a CSS snippet (`.obsidian/snippets/hcbrain.css`) and graph
+colour groups that every build writes from `config/taxonomy.yaml`. The snippet
+is switched on automatically; if not, enable it under Settings > Appearance >
+CSS snippets.
+
 The core **Bases** plugin is enabled and can build tables from the same
 properties without any community plugin.
 
@@ -84,7 +100,8 @@ properties without any community plugin.
 This repository holds only the importer and the tooling that organises the
 vault. The generated notes are never committed: `brain/` is git-ignored apart
 from the hand-written guide files, and everyone builds the vault locally with
-`make sync`. The notes are derived from hashicorp/web-unified-docs, which is
+`make sync`. The certification study guides are fetched from
+developer.hashicorp.com at build time (cached in `.cache/certifications`). The notes are derived from hashicorp/web-unified-docs, which is
 licensed under the
 [Business Source License 1.1](https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE).
 

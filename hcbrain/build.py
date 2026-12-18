@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from itertools import product as cartesian
@@ -14,6 +14,7 @@ from urllib.parse import quote
 
 import yaml
 
+from .certifications import Guide
 from .config import Config, Product
 from .links import (
     HTML_SRC_RE,
@@ -25,6 +26,7 @@ from .links import (
     url_for,
 )
 from .mdx import Doc, PageContext, convert
+from .organise import Organiser, Taxonomy, load_taxonomy
 from .upstream import ResolvedSource
 
 log = logging.getLogger(__name__)
@@ -33,6 +35,12 @@ RAW_BASE = "https://raw.githubusercontent.com/hashicorp/web-unified-docs/{ref}/"
 HUBS_DIR = "_hubs"
 META_DIR = "_meta"
 MANIFEST = f"{META_DIR}/manifest.txt"
+EDITION_TITLES = {"community": "Community edition", "enterprise": "Enterprise", "hcp": "HCP (SaaS)"}
+EDITION_BLURB = {
+    "community": "Self-managed, free and source-available editions.",
+    "enterprise": "Self-managed, licensed Enterprise editions and Enterprise-only features.",
+    "hcp": "HashiCorp Cloud Platform: products HashiCorp runs for you as SaaS.",
+}
 SKIP_FILES = {"README.md", "AGENTS.md", "CLAUDE.md", "SETUP.md", "CONTRIBUTING.md"}
 
 
@@ -86,8 +94,19 @@ def collect_files(rs: ResolvedSource) -> list[tuple[Path, str]]:
 
 
 class Builder:
-    def __init__(self, config: Config, upstream_dir: Path, out_dir: Path, ref_for_assets: str = "main"):
+    def __init__(
+        self,
+        config: Config,
+        upstream_dir: Path,
+        out_dir: Path,
+        ref_for_assets: str = "main",
+        taxonomy: Taxonomy | None = None,
+    ):
         self.config = config
+        self.org = Organiser(taxonomy or load_taxonomy(), config.products)
+        self.fields: dict[str, dict] = {}  # url -> organiser fields
+        self.guides: list[Guide] = []
+        self.guide_cites: dict[str, list[str]] = defaultdict(list)  # docs note -> guide notes
         self.up_dir = upstream_dir
         self.out = out_dir
         self.asset_ref = ref_for_assets
@@ -129,6 +148,10 @@ class Builder:
                     continue
                 self.index[page.url] = page
                 self.pages.append(page)
+                editions = list(rs.source.editions)
+                if doc.enterprise and "enterprise" not in editions:
+                    editions.append("enterprise")
+                self.fields[page.url] = self.org.note_fields(page.url, editions, doc.enterprise)
 
     # -- phase 2: write ---------------------------------------------------
     def write(self, resolved: list[ResolvedSource], upstream_commit: str, upstream_date: str) -> dict:
@@ -144,14 +167,19 @@ class Builder:
         linker = Linker(targets, redirects, self.config.site, set(self.config.products), latest)
 
         hub_names = self._hub_names(resolved)
+        guide_bodies = self._prepare_guides(linker, targets)
         for page in self.pages:
             body = linker.rewrite_links(page.doc.body, page.url, targets[page.url])
             body = self._rewrite_images(body, page)
+            self.org.collect_tutorials(body, page.note)
             text = self._note_text(page, body, hub_names)
             self._write(page.note + ".md", text)
 
+        self._write_guides(guide_bodies)
         hubs = self._write_hubs(resolved, hub_names)
+        self._write_org_hubs(hubs)
         self._write_home(hubs)
+        self.org.write_obsidian(self.out)
         stats = self._write_meta(resolved, upstream_commit, upstream_date, linker)
         return stats
 
@@ -190,10 +218,14 @@ class Builder:
         src = page.rs.source
         product = self.config.products[src.product]
         fm = page.doc.frontmatter
-        editions = list(src.editions)
-        if page.doc.enterprise and "enterprise" not in editions:
-            editions.append("enterprise")
-        tags = [f"product/{product.slug}", *(f"edition/{e}" for e in editions)]
+        extra = self.fields[page.url]
+        editions = extra["edition"]
+        tags = [f"product/{product.slug}", f"type/{extra['type']}", *(f"edition/{e}" for e in editions)]
+        about = extra.get("about_product")
+        if about:
+            tags.append(f"hvd/{about}")
+        if page.note in self.guide_cites:
+            tags.append("certification/cited")
         if page.section:
             tags.append(f"section/{product.slug}/{page.section}")
         if product.group:
@@ -205,12 +237,15 @@ class Builder:
             "product": product.slug,
             "source": src.id,
             "section": page.section or None,
+            "type": extra["type"],
             "edition": editions or None,
             "version": page.rs.version or None,
             "url": self.config.site + page.url,
             "upstream_path": page.file.relative_to(self.up_dir).as_posix(),
             "last_modified": str(fm["last_modified"]) if fm.get("last_modified") else None,
             "up": f"[[{hub}]]" if hub else None,
+            "related": [f"[[{HUBS_DIR}/{_safe_name(self.config.products[about].title)}]]"] if about else None,
+            "study_guides": [f"[[{g}]]" for g in sorted(set(self.guide_cites.get(page.note, [])))] or None,
             "tags": tags,
             "aliases": [page.doc.title] if page.doc.title else None,
         }
@@ -393,6 +428,7 @@ class Builder:
             out.append("Upstream publishes these pages but no nav file links to them.\n")
             for p in sorted(orphans, key=lambda p: p.url):
                 out.append(f"- {_wikilink(p.note, p.doc.title or p.url)} `{p.url}`")
+        out += self._org_sections(product)
         out.append("\n## Find notes\n")
         out.append(f"- Tag: #product/{product.slug}")
         for e in editions:
@@ -422,14 +458,241 @@ class Builder:
                 out.append(f"- **{_wikilink(f'{HUBS_DIR}/{_safe_name(p.title)}', p.title)}**: {p.description} "
                            f"({per_product[slug]['pages']} notes)")
             out.append("")
-        out += [
-            "## By edition\n",
-            "- Community (self-managed, free): #edition/community",
-            "- Enterprise (self-managed, licensed): #edition/enterprise",
-            "- HCP (HashiCorp-managed SaaS): #edition/hcp",
-            "",
-        ]
+        out.append("## Across products\n")
+        out.append("### By type\n")
+        type_counts = Counter(f["type"] for f in self.fields.values())
+        for t in self.org.tax.types:
+            if type_counts[t.id]:
+                out.append(f"- {_wikilink(self._all_hub(t.title), t.title)} ({type_counts[t.id]})")
+        out.append("\n### By edition\n")
+        ed_counts = Counter(e for f in self.fields.values() for e in f["edition"])
+        for e, title in EDITION_TITLES.items():
+            if ed_counts[e]:
+                out.append(f"- {_wikilink(self._all_hub(title), title)} ({ed_counts[e]}): #edition/{e}")
+        out.append("\n### Guidance and learning\n")
+        if self.guides:
+            out.append(f"- {_wikilink(self._all_hub('Certifications'), 'Certification study guides')} "
+                       f"({len(self.guides)} guides)")
+        out.append(f"- {_wikilink(self._all_hub('Validated designs by product'), 'Validated designs by product')}")
+        out.append(f"- {_wikilink(self._all_hub('Learning guides'), 'Learning guides (tutorials)')} "
+                   f"({len(self.org.tutorials)} tutorials linked from the docs)")
+        out.append("")
         self._write("Home.md", "\n".join(out))
+
+    # -- certification study guides ----------------------------------------
+    def _prepare_guides(self, linker: Linker, targets: dict) -> dict[str, str]:
+        """Rewrite guide links and record which docs notes each guide cites."""
+        for g in self.guides:
+            targets[g.url] = Target(g.note, {})
+        bodies = {}
+        for g in self.guides:
+            body = linker.rewrite_links(g.markdown, g.url, targets[g.url], follow_old_versions=True)
+            bodies[g.url] = body
+            for m in re.finditer(r"\[\[([^|#\]\\]+)", body):
+                note = m.group(1)
+                if note != g.note and g.note not in self.guide_cites[note]:
+                    self.guide_cites[note].append(g.note)
+        return bodies
+
+    def _write_guides(self, bodies: dict[str, str]) -> None:
+        for g in self.guides:
+            product = self.config.products.get(g.product)
+            cited = sorted({m for m in re.findall(r"\[\[([^|#\]\\]+)", bodies[g.url]) if m != g.note})
+            fm = {
+                "title": g.title,
+                "description": g.description or None,
+                "product": g.product,
+                "type": "certification",
+                "certification": g.certification,
+                "certification_title": g.certification_title,
+                "url": self.config.site + g.url,
+                "up": f"[[{self._all_hub('Certifications')}]]",
+                "related": [f"[[{self._product_hub_name(g.product)}]]"] if product else None,
+                "tags": [f"product/{g.product}", "type/certification", f"certification/{g.certification}"],
+                "aliases": [g.title] if g.title else None,
+            }
+            fm = {k: v for k, v in fm.items() if v is not None}
+            notes = ""
+            if cited:
+                notes = (f"\n## Docs notes this guide links to ({len(cited)})\n\n"
+                         + "\n".join(f"- [[{c}]]" for c in cited) + "\n")
+            text = (f"---\n{_yaml(fm)}\n---\n\n# {g.title}\n\n"
+                    f"> [!info] Certification study guide\n"
+                    f"> Imported from [developer.hashicorp.com]({self.config.site + g.url}) for "
+                    f"**{g.certification_title}**. Links to docs point at notes in this vault; "
+                    f"tutorials stay external.\n\n"
+                    f"{bodies[g.url].strip()}\n{notes}\n---\n\nSource: <{self.config.site + g.url}>\n")
+            self._write(g.note + ".md", text)
+
+        lines = [("Certification study guides imported from developer.hashicorp.com, by certification. "
+                 "Each guide links its resources to docs notes; those notes list the guides in their "
+                 "`study_guides` property. Back to [[Home]]."), ""]
+        for cert, group in _group(self.guides, lambda g: (g.certification, g.certification_title)).items():
+            lines.append(f"\n## {cert[1]}\n")
+            for g in group:
+                lines.append(f"- {_wikilink(g.note, g.title)}")
+        self._hub_page(self._all_hub("Certifications"), {
+            "title": "All - Certifications", "type": "hub", "up": "[[Home]]",
+            "tags": ["hub", "type/certification"],
+        }, lines)
+
+    # -- organiser hubs -----------------------------------------------------
+    @staticmethod
+    def _all_hub(title: str) -> str:
+        return f"{HUBS_DIR}/All - {_safe_name(title)}"
+
+    def _product_hub_name(self, slug: str) -> str:
+        return f"{HUBS_DIR}/{_safe_name(self.config.products[slug].title)}"
+
+    def _pages_of(self, slug: str) -> list[Page]:
+        return [p for p in self.pages if p.rs.source.product == slug]
+
+    def _hvd_pages(self, slug: str) -> list[Page]:
+        return sorted((p for p in self.pages if self.fields[p.url].get("about_product") == slug),
+                      key=lambda p: p.url)
+
+    def _tutorials_of(self, slug: str) -> list:
+        return sorted((t for t in self.org.tutorials.values() if t.product == slug), key=lambda t: t.url)
+
+    def _org_sections(self, product: Product) -> list[str]:
+        slug, name = product.slug, self._product_hub_name(product.slug)
+        out = ["\n## Browse by type\n"]
+        counts = Counter(self.fields[p.url]["type"] for p in self._pages_of(slug))
+        for t in self.org.tax.types:
+            if counts[t.id]:
+                out.append(f"- {_wikilink(f'{name} - by type#{t.title}', t.title)} ({counts[t.id]})")
+        hvd = self._hvd_pages(slug)
+        if hvd:
+            out.append(f"\n## Validated designs ({len(hvd)})\n")
+            out.append("HashiCorp Validated Designs that cover this product.\n")
+            for p in hvd:
+                out.append(f"- {_wikilink(p.note, p.doc.title or p.url)}")
+        if slug == "validated-designs":
+            out.append("\n## By product\n")
+            out.append(f"- {_wikilink(self._all_hub('Validated designs by product'), 'Validated designs by product')}")
+        guides = [g for g in self.guides if g.product == slug]
+        if guides:
+            out.append("\n## Certification study guides\n")
+            for g in guides:
+                out.append(f"- {_wikilink(g.note, g.title)} ({g.certification_title})")
+        tuts = self._tutorials_of(slug)
+        if tuts:
+            out.append("\n## Learning guides\n")
+            out.append(f"- {_wikilink(f'{name} - Learning guides', 'Tutorials linked from these docs')} "
+                       f"({len(tuts)})")
+        related = [r for r in self.org.tax.related.get(slug, []) if r in self.config.products]
+        if related:
+            out.append("\n## Related products\n")
+            for r in related:
+                out.append(f"- {_wikilink(self._product_hub_name(r), self.config.products[r].title)}")
+        return out
+
+    def _hub_page(self, name: str, fm: dict, lines: list[str]) -> None:
+        fm = {k: v for k, v in fm.items() if v is not None}
+        title = fm.get("title", name.split("/", 1)[1])
+        self._write(name + ".md", f"---\n{_yaml(fm)}\n---\n\n# {title}\n\n" + "\n".join(lines).strip() + "\n")
+
+    def _note_line(self, p: Page, with_product: bool = False) -> str:
+        label = p.doc.title or p.url
+        prefix = f"**{self.config.products[p.rs.source.product].title}**: " if with_product else ""
+        return f"- {prefix}{_wikilink(p.note, label)}"
+
+    def _write_org_hubs(self, per_product: dict) -> None:
+        types = self.org.tax.types
+        titles = {p.note: (p.doc.title or "").replace("|", "-") for p in self.pages}
+        # per product: by type + learning guides
+        for slug in per_product:
+            product = self.config.products[slug]
+            name = self._product_hub_name(slug)
+            by_type = defaultdict(list)
+            for p in self._pages_of(slug):
+                by_type[self.fields[p.url]["type"]].append(p)
+            lines = [f"Every {product.title} note grouped by type. Back to {_wikilink(name, product.title)}.", ""]
+            for t in types:
+                pages = sorted(by_type.get(t.id, []), key=lambda p: p.url)
+                if pages:
+                    lines.append(f"\n## {t.title}\n")
+                    lines += [self._note_line(p) for p in pages]
+            self._hub_page(f"{name} - by type", {
+                "title": f"{product.title} - by type", "type": "hub", "product": slug,
+                "up": f"[[{name}]]", "tags": ["hub", f"product/{slug}"],
+            }, lines)
+
+            tuts = self._tutorials_of(slug)
+            if tuts:
+                lines = [(f"Tutorials on developer.hashicorp.com that the {product.title} docs link to, "
+                          f"with the notes that cite them. Back to {_wikilink(name, product.title)}."), ""]
+                by_coll = defaultdict(list)
+                for t in tuts:
+                    by_coll[t.collection].append(t)
+                for coll in sorted(by_coll):
+                    lines.append(f"\n## {coll.replace('-', ' ').capitalize()}\n")
+                    for t in by_coll[coll]:
+                        cites = sorted(t.cited_by)
+                        shown = ", ".join(_wikilink(c, titles.get(c) or c.rsplit("/", 1)[-1]) for c in cites[:6])
+                        more = f" and {len(cites) - 6} more" if len(cites) > 6 else ""
+                        lines.append(f"- [{t.title}]({t.url}) · cited by {shown}{more}")
+                self._hub_page(f"{name} - Learning guides", {
+                    "title": f"{product.title} - Learning guides", "type": "hub", "product": slug,
+                    "up": f"[[{name}]]", "tags": ["hub", "learning-guides", f"product/{slug}"],
+                }, lines)
+
+        # across products: by type
+        for t in types:
+            pages = [p for p in self.pages if self.fields[p.url]["type"] == t.id]
+            if not pages:
+                continue
+            lines = [f"{t.title} across all products. Tag: #type/{t.id}. Back to [[Home]].", ""]
+            for slug, group in sorted(_group(pages, lambda p: p.rs.source.product).items()):
+                title = self.config.products[slug].title
+                lines.append(f"- {_wikilink(f'{self._product_hub_name(slug)} - by type#{t.title}', title)} "
+                             f"({len(group)})")
+            self._hub_page(self._all_hub(t.title), {
+                "title": f"All - {t.title}", "type": "hub", "up": "[[Home]]", "tags": ["hub", f"type/{t.id}"],
+            }, lines)
+
+        # across products: by edition
+        for e, title in EDITION_TITLES.items():
+            pages = [p for p in self.pages if e in self.fields[p.url]["edition"]]
+            if not pages:
+                continue
+            lines = [f"{EDITION_BLURB[e]} Tag: #edition/{e}. Back to [[Home]].", ""]
+            for slug, group in sorted(_group(pages, lambda p: p.rs.source.product).items()):
+                lines.append(f"\n## {self.config.products[slug].title} ({len(group)})\n")
+                counts = Counter(self.fields[p.url]["type"] for p in group)
+                for t in types:
+                    if counts[t.id]:
+                        lines.append(f"- {t.title}: {counts[t.id]}")
+                lines.append(f"- Hub: {_wikilink(self._product_hub_name(slug), self.config.products[slug].title)}")
+            self._hub_page(self._all_hub(title), {
+                "title": f"All - {title}", "type": "hub", "up": "[[Home]]", "tags": ["hub", f"edition/{e}"],
+            }, lines)
+
+        # validated designs by product
+        lines = ["HashiCorp Validated Designs grouped by the product they cover. Back to [[Home]].", ""]
+        for slug in sorted({f.get("about_product") for f in self.fields.values() if f.get("about_product")}):
+            hvd = self._hvd_pages(slug)
+            lines.append(f"\n## {self.config.products[slug].title} ({len(hvd)})\n")
+            lines.append(f"Product hub: {_wikilink(self._product_hub_name(slug), self.config.products[slug].title)}\n")
+            lines += [self._note_line(p) for p in hvd]
+        self._hub_page(self._all_hub("Validated designs by product"), {
+            "title": "All - Validated designs by product", "type": "hub", "up": "[[Home]]",
+            "tags": ["hub", "product/validated-designs"],
+        }, lines)
+
+        # learning guides across products
+        lines = [("Tutorials on developer.hashicorp.com linked from the docs, by product. "
+                  "Tutorial text is not imported; each entry links to the site. Back to [[Home]]."), ""]
+        counts = Counter(t.product for t in self.org.tutorials.values())
+        for slug, n in sorted(counts.items()):
+            title = self.config.products[slug].title if slug in self.config.products else slug
+            if slug in per_product:
+                lines.append(f"- {_wikilink(f'{self._product_hub_name(slug)} - Learning guides', title)} ({n})")
+            else:
+                lines.append(f"- {title} ({n})")
+        self._hub_page(self._all_hub("Learning guides"), {
+            "title": "All - Learning guides", "type": "hub", "up": "[[Home]]", "tags": ["hub", "learning-guides"],
+        }, lines)
 
     # -- meta --------------------------------------------------------------
     def _write_meta(self, resolved, commit: str, commit_date: str, linker: Linker) -> dict:
@@ -478,7 +741,7 @@ class Builder:
         """
         manifest = self.out / MANIFEST
         old = set(manifest.read_text().split()) if manifest.is_file() else set()
-        new = set(self.written)
+        new = set(self.written) | {MANIFEST}
         removed = 0
         for rel in sorted(old - new):
             top = rel.split("/", 1)[0]
@@ -509,3 +772,10 @@ def _iter_nav_paths(items: list):
             yield item["path"]
         if "routes" in item:
             yield from _iter_nav_paths(item["routes"])
+
+
+def _group(items, key) -> dict:
+    out = defaultdict(list)
+    for item in items:
+        out[key(item)].append(item)
+    return out

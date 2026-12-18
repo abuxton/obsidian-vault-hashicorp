@@ -52,10 +52,47 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 - **Deterministic output.** No build timestamps in notes; unchanged pages are
   not rewritten, so diffs show only real doc changes.
 
+## Organiser
+
+`hcbrain/organise.py` runs inside every build, driven by
+`config/taxonomy.yaml`:
+
+- **Types.** The first regex that matches a page's URL below the product slug
+  gives its `type` (api, cli, client, install, configuration, concepts,
+  security, integrations, operations, reference, release-notes, guides) and a
+  `type/<id>` tag.
+- **Editions.** Sources set the base edition. For sources that document both
+  Community and Enterprise (Vault, Consul, Nomad, Boundary) `edition/enterprise`
+  marks only Enterprise-specific pages: an Enterprise badge or `/enterprise/` in
+  the URL. `/cloud/` and `/cloud-docs/` pages get `edition/hcp`.
+- **Cross-references.** Validated Design pages get `related` (their product hub)
+  and an `hvd/<product>` tag; product hubs list them. Product hubs link their
+  related products, their "by type" hub, their certification guides and a
+  learning-guides index of every tutorial the docs link to (with citing notes).
+- **Hubs across products.** `_hubs/All - <type>`, `_hubs/All - <edition>`,
+  `_hubs/All - Validated designs by product`, `_hubs/All - Learning guides`,
+  `_hubs/All - Certifications`, all linked from Home.
+- **Colours.** Graph colour groups per product (hubs in white), and a CSS
+  snippet colouring product folders and `product/`, `type/` and `edition/`
+  tags. Written into `.obsidian/` by merging, so other graph settings you change
+  in Obsidian survive a rebuild.
+
+## Certification study guides
+
+`hcbrain/certifications.py` imports only the certification study material, as
+agreed: from developer.hashicorp.com/certifications it follows each
+certification to its tutorial collection and imports pages whose slug matches
+`study` or `review` (`config/certifications.yaml`). The article HTML is
+converted to Markdown, links to docs become wikilinks (links pinned to an older
+docs version go to the latest note), and every docs note a guide links to gets a
+`study_guides` property pointing back. Pages are cached in
+`.cache/certifications`, so offline builds reuse the last copy. All other
+tutorials remain external links.
+
 ## Known gaps
 
-- Terraform Enterprise release notes (`content/terraform-enterprise/releases`)
-  sit outside version folders and are not imported yet.
+- Older Terraform Enterprise release notes (`content/terraform-enterprise/releases`
+  and dated versions) sit outside the latest version folder and are not imported.
 - A few generated reference pages (for example the Vault Secrets Operator API
   reference) are built upstream at deploy time and are not in the repo; links
   to them stay external.
@@ -72,4 +109,5 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 1. Tooling to organise the generated vault (curation on top of the import).
 2. Agent extras: per-product summary notes, and an MCP-friendly search index
    built from `_meta/index.jsonl`.
-3. Import Terraform Enterprise release notes and other non-versioned extras.
+3. Map exam objectives (for example "Vault Associate 1e") onto the docs notes
+   they cite, as properties.

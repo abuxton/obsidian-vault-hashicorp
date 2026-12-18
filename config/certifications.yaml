@@ -1,0 +1,16 @@
+# Certification study material imported from developer.hashicorp.com.
+#
+# Only these pages are imported; every other tutorial stays an external link.
+# The importer starts at `index`, follows each certification page to its
+# tutorial collection, and imports the collection pages whose last URL segment
+# matches `include` (and not `exclude`). Each imported guide links its
+# resources to the matching docs notes, and those docs notes link back.
+#
+# Set `enabled: false` to skip this step (for example when offline).
+
+enabled: true
+index: /certifications
+include: '(study|review)'
+exclude: '(questions|practice|update)'
+# Extra guide URLs to import even if discovery misses them.
+extra: []

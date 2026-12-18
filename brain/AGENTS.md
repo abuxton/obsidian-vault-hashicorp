@@ -20,6 +20,13 @@ every HashiCorp product's documentation. Everything except this file and
    sources, editions, versions and links to navigation hubs.
 3. Navigation hubs (for example `_hubs/Vault - docs`) mirror the left-hand
    navigation of developer.hashicorp.com as nested wikilinks.
+4. Cross-product hubs: `_hubs/All - API reference`, `_hubs/All - CLI reference`,
+   `_hubs/All - Enterprise`, `_hubs/All - HCP (SaaS)`,
+   `_hubs/All - Validated designs by product`, `_hubs/All - Certifications`,
+   `_hubs/All - Learning guides`, and one `<Product> - by type` hub per product.
+5. Certification study guides live at their site path (for example
+   `vault/tutorials/associate-cert-003/associate-review-003`); their exam
+   objective tables link straight to the docs notes.
 
 ## Layout
 
@@ -46,12 +53,15 @@ note with the folder's own name inside that folder.
 | `product` | Product slug, also the top folder (`vault`, `terraform`, `hcp`...) |
 | `source` | Upstream content folder the page came from (`terraform-enterprise`...) |
 | `section` | First URL segment after the product (`docs`, `api-docs`, `cli`...) |
-| `edition` | `community`, `enterprise` and/or `hcp` |
+| `type` | Kind of page: `api`, `cli`, `client`, `install`, `configuration`, `concepts`, `security`, `integrations`, `operations`, `reference`, `release-notes`, `guides` (hubs use `hub`, guides use `certification`) |
+| `edition` | `community`, `enterprise` and/or `hcp`. In docs that cover both self-managed editions, `enterprise` marks Enterprise-specific pages only |
 | `version` | Upstream version folder imported (absent for unversioned docs) |
 | `url` | Canonical page on developer.hashicorp.com |
 | `upstream_path` | File in web-unified-docs it was built from |
 | `up` | The navigation hub this note belongs to |
-| `tags` | `product/<slug>`, `edition/<e>`, `section/<product>/<section>`, `group/<g>` |
+| `related` | For Validated Design notes, the hub of the product they cover |
+| `study_guides` | Certification study guides that link to this note |
+| `tags` | `product/<slug>`, `type/<t>`, `edition/<e>`, `section/<product>/<section>`, `group/<g>`, `hvd/<product>`, `certification/<cert>` |
 
 ## Tips for agents
 
@@ -66,4 +76,6 @@ note with the folder's own name inside that folder.
 - Callouts map from upstream components: `Note`, `Tip`, `Warning`, `Highlight`
   become `> [!note]`, `> [!tip]`, `> [!warning]`, `> [!info]`; each `Tab` becomes
   a `> [!example] <tab name>` callout; Enterprise badges become `> [!info] Enterprise`.
+- Other tutorials are not imported; `_hubs/<Product> - Learning guides` lists the
+  ones the docs link to, with the notes that cite them.
 - Cite the `url` property when you quote the docs to a person.

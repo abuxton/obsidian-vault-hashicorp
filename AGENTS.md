@@ -11,9 +11,10 @@ Tooling: use `make` (see `make help`); it wraps uv. `make setup` once, then
 
 Rules:
 
-1. Never hand-edit generated files in `brain/`. Only `brain/AGENTS.md` and
-   `brain/.obsidian/` are hand-written. Change `hcbrain/` or
-   `config/products.yaml` and rebuild.
+1. Never hand-edit generated files in `brain/`. Only `brain/AGENTS.md`,
+   `brain/.obsidian/app.json` and `core-plugins.json` are hand-written (graph
+   colours and the CSS snippet are generated). Change `hcbrain/` or `config/`
+   and rebuild.
 2. Converter or link changes need a unit test in `tests/` (no network).
 3. Run `make check` before committing, and a real build of an affected
    product (`make sync PRODUCTS=<slug>`), then check

@@ -22,6 +22,8 @@ commit the updated `uv.lock`.
 
 ```
 config/products.yaml   products, groups and upstream sources (edit this to change coverage)
+config/taxonomy.yaml   types, edition rules, colours and related products (the organiser)
+config/certifications.yaml  which certification study guides are imported
 hcbrain/
   cli.py               orchestrator: sync / fetch / build / status
   upstream.py          blobless + sparse git clone of web-unified-docs
@@ -29,8 +31,10 @@ hcbrain/
   mdx.py               MDX -> Obsidian Markdown (partials, directives, components)
   links.py             URL <-> note mapping, redirects, link rewriting
   build.py             writes notes, hubs, Home and _meta, cleans stale files
+  organise.py          types, editions, cross-references, colours (.obsidian config)
+  certifications.py    fetches certification study guides from developer.hashicorp.com
 tests/                 pytest unit tests (no network)
-brain/                 the Obsidian vault (generated, plus AGENTS.md and .obsidian/)
+brain/                 the Obsidian vault (generated, plus AGENTS.md and .obsidian/app.json etc.)
 docs/                  usage and design docs
 ```
 
