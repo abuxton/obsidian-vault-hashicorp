@@ -9,7 +9,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Generated brain content is not committed yet (see README, "Publishing").
+# Generated brain content is never committed; build it locally with `make sync`.
 # Hand-written files in brain/ stay tracked.
 /brain/*
 !/brain/AGENTS.md

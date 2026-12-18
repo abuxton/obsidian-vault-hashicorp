@@ -75,14 +75,14 @@ The vault works with core Obsidian only. These community plugins make it nicer:
 The core **Bases** plugin is enabled and can build tables from the same
 properties without any community plugin.
 
-## Publishing and licence
+## What this repository holds
 
-The importer code in this repository is the project's own. The generated notes
-are derived from hashicorp/web-unified-docs, which is licensed under the
+This repository holds only the importer and the tooling that organises the
+vault. The generated notes are never committed: `brain/` is git-ignored apart
+from the hand-written guide files, and everyone builds the vault locally with
+`make sync`. The notes are derived from hashicorp/web-unified-docs, which is
+licensed under the
 [Business Source License 1.1](https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE).
-For now generated content is **not committed** (`brain/` is git-ignored apart
-from the guide files); everyone builds locally. Committing the generated vault,
-or publishing it from a scheduled GitHub Action, is a separate decision.
 
 ## Status
 

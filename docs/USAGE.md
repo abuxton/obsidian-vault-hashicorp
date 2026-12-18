@@ -57,8 +57,8 @@ duplicate URLs) and the internal links that could not be resolved.
 ## Keeping the brain fresh
 
 Run `make sync` whenever you want the latest docs. It is idempotent: files whose
-content did not change are not rewritten, so `git diff` (once generated content
-is committed) shows only real documentation changes.
+content did not change are not rewritten, so timestamps only move for pages that
+really changed. Generated notes are git-ignored and never committed.
 
 ## Using the brain with agents
 

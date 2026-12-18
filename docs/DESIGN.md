@@ -6,6 +6,8 @@
   Enterprise, HCP), latest version only.
 - Useful to people in Obsidian and to agents reading files.
 - Regenerated from upstream by one command; no hand-maintained content.
+- The repository holds only the importer and organising tools; generated
+  notes are built locally and never committed.
 - Curated structure: hubs, groups, tags, properties and cross-links.
 
 ## Upstream facts the importer relies on
@@ -67,8 +69,7 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 
 ## Next steps
 
-1. Decide whether generated notes are committed to this repository and
-   published from a scheduled GitHub Action (see README, "Publishing").
+1. Tooling to organise the generated vault (curation on top of the import).
 2. Agent extras: per-product summary notes, and an MCP-friendly search index
    built from `_meta/index.jsonl`.
 3. Import Terraform Enterprise release notes and other non-versioned extras.
