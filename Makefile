@@ -25,6 +25,9 @@ build: ## Rebuild the brain from the cached upstream, no network
 status: ## Show which upstream versions would be imported
 	$(UV) run hcbrain status
 
+open: ## Register brain/ as an Obsidian vault and open it (RESTART=1 quits a running Obsidian on macOS)
+	$(UV) run hcbrain open $(if $(RESTART),--restart,)
+
 test: ## Run unit tests
 	$(UV) run pytest -q
 
@@ -36,4 +39,4 @@ check: lint test ## Lint and test (what CI runs)
 clean: ## Remove the upstream cache and the virtualenv
 	rm -rf .cache .venv
 
-.PHONY: help setup sync fetch build status test lint check clean
+.PHONY: help setup sync fetch build status open test lint check clean
