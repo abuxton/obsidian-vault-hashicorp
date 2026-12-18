@@ -1,11 +1,19 @@
 # Usage
 
-The orchestrator is the `hcbrain` Python package. Run it with any of:
+The orchestrator is the `hcbrain` Python package, managed with
+[uv](https://docs.astral.sh/uv/). `make` is the front door:
 
 ```sh
-python3 -m hcbrain <command> [options]
+make setup                           # once: uv sync (Python + dependencies)
+make sync                            # fetch upstream and rebuild brain/
+make help                            # every target
+```
+
+For options make does not expose, call the command directly:
+
+```sh
+uv run hcbrain <command> [options]
 bin/hcbrain <command> [options]      # same thing, from any directory
-make <target>                        # wrappers for the common cases
 ```
 
 ## Commands
@@ -78,9 +86,9 @@ really changed. Generated notes are git-ignored and never committed.
 
 ## Troubleshooting
 
-- **`git` errors on fetch**: delete `.cache/` (`make clean`) and run `sync`
+- **`git` errors on fetch**: delete `.cache/` (`rm -rf .cache`) and run `sync`
   again; the clone is disposable.
-- **A product is missing**: run `python3 -m hcbrain status`. If upstream added a
+- **A product is missing**: run `make status`. If upstream added a
   new folder it is listed under "not in config/products.yaml"; add a source for
   it (see [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-product-or-source)).
 - **Obsidian shows raw HTML or odd blocks**: check the page's `upstream_path`

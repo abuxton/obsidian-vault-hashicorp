@@ -7,12 +7,16 @@ config instead.
 
 ## Set up
 
+Install [uv](https://docs.astral.sh/uv/) (`brew install uv`), then:
+
 ```sh
-python3 -m venv .venv && . .venv/bin/activate
-make install          # pip install -e '.[dev]' (PyYAML, pytest, ruff)
-make test             # unit tests, no network
+make setup                 # uv sync: Python 3.12, PyYAML, pytest, ruff in .venv
+make check                 # lint + unit tests (what CI runs), no network
 make sync PRODUCTS=vault   # real build of one product
 ```
+
+Add a dependency with `uv add <pkg>` (or `uv add --dev <pkg>` for tooling) and
+commit the updated `uv.lock`.
 
 ## Repository layout
 
@@ -36,7 +40,7 @@ docs/                  usage and design docs
 2. Make the change, with a unit test in `tests/` for converter or link changes.
    Tests use tiny inline MDX snippets; copy the shape of an upstream snippet
    that misbehaves, not the whole page.
-3. Run `make test lint`.
+3. Run `make check`.
 4. Run a real build for an affected product, for example
    `make sync PRODUCTS=terraform`, and look at:
    - `brain/_meta/build-report.md`: warnings and unresolved links should not
@@ -47,7 +51,7 @@ docs/                  usage and design docs
 
 ## Adding a product or source
 
-`python3 -m hcbrain status` lists upstream folders that the config does not
+`make status` lists upstream folders that the config does not
 cover. To add one:
 
 1. If it is a new product, add it under `products:` (slug = the URL prefix on
@@ -78,6 +82,7 @@ cover. To add one:
 
 ## Style
 
-- Python 3.10+, standard library plus PyYAML only for the importer.
+- Python 3.10+ (uv pins 3.12 via `.python-version`), standard library plus
+  PyYAML only for the importer.
 - `ruff` for linting (`make lint`), line length 120.
 - Keep the importer deterministic: same upstream commit, same output bytes.

@@ -6,13 +6,16 @@ This repo builds an Obsidian vault (`brain/`) from hashicorp/web-unified-docs.
   note properties. Search `brain/_meta/index.jsonl` to find pages.
 - **Changing the importer?** Read `CONTRIBUTING.md` and `docs/DESIGN.md`.
 
+Tooling: use `make` (see `make help`); it wraps uv. `make setup` once, then
+`make sync`, `make check`. Do not use pip directly.
+
 Rules:
 
 1. Never hand-edit generated files in `brain/`. Only `brain/AGENTS.md` and
    `brain/.obsidian/` are hand-written. Change `hcbrain/` or
    `config/products.yaml` and rebuild.
 2. Converter or link changes need a unit test in `tests/` (no network).
-3. Run `make test lint` before committing, and a real build of an affected
+3. Run `make check` before committing, and a real build of an affected
    product (`make sync PRODUCTS=<slug>`), then check
    `brain/_meta/build-report.md`.
 4. Do not run upstream's JavaScript; the importer only reads upstream files.
