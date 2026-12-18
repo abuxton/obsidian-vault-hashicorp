@@ -31,6 +31,10 @@ import yaml
 from .config import REPO_ROOT
 
 DEFAULT_TAXONOMY = REPO_ROOT / "config" / "taxonomy.yaml"
+# Graph settings the brain starts with. Bump the version to re-apply them once
+# to existing vaults; users' later changes in Obsidian are kept otherwise.
+GRAPH_DEFAULTS = {"showTags": True, "hideUnresolved": True}
+GRAPH_DEFAULTS_VERSION = 2
 TUTORIAL_LINK_RE = re.compile(
     r"\[(?P<text>[^\]\n]*)\]\((?P<url>https://developer\.hashicorp\.com/(?P<product>[a-z0-9-]+)/tutorials(?:/[^)\s#?]*)?)[^)]*\)"
 )
@@ -51,6 +55,12 @@ class Taxonomy:
     type_colors: dict[str, str]
     edition_colors: dict[str, str]
     related: dict[str, list[str]]
+    hvd_lighten: float = 0.45
+
+    def hvd_color(self, product: str) -> str | None:
+        """The product's colour a shade lighter, for Validated Designs about it."""
+        base = self.product_colors.get(product)
+        return lighten(base, self.hvd_lighten) if base else None
 
     def type_title(self, type_id: str) -> str:
         return next((t.title for t in self.types if t.id == type_id), type_id)
@@ -66,7 +76,15 @@ def load_taxonomy(path: Path = DEFAULT_TAXONOMY) -> Taxonomy:
         type_colors=colors.get("types", {}),
         edition_colors=colors.get("editions", {}),
         related={k: list(v) for k, v in raw.get("related", {}).items()},
+        hvd_lighten=float(colors.get("hvd_lighten", 0.45)),
     )
+
+
+def lighten(hex_color: str, amount: float) -> str:
+    """Mix a ``#RRGGBB`` colour with white; ``amount`` 0 keeps it, 1 is white."""
+    h = hex_color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02X}" for c in rgb)
 
 
 def classify(url_path: str, taxonomy: Taxonomy) -> str:
@@ -160,13 +178,27 @@ class Organiser:
         graph_path = cfg / "graph.json"
         graph = _read_json(graph_path)
         groups = [{"query": "tag:#hub", "color": _rgb("#FFFFFF")}]
+        # Validated Designs first: Obsidian uses the first matching group, and
+        # HVD notes should show their product's colour a shade lighter.
+        groups += [
+            {"query": f"tag:#hvd/{slug}", "color": _rgb(self.tax.hvd_color(slug))}
+            for slug in self.tax.product_colors
+            if slug not in ("validated-designs", "well-architected-framework")
+        ]
         groups += [
             {"query": f"tag:#product/{slug}", "color": _rgb(color)}
             for slug, color in self.tax.product_colors.items()
         ]
         graph["colorGroups"] = groups
-        graph.setdefault("showTags", False)
-        graph.setdefault("hideUnresolved", True)
+        # Defaults are applied once per GRAPH_DEFAULTS_VERSION (tracked in
+        # .obsidian/hcbrain.json), so a setting changed later in Obsidian sticks.
+        state_path = cfg / "hcbrain.json"
+        state = _read_json(state_path)
+        if state.get("graphDefaultsVersion", 0) < GRAPH_DEFAULTS_VERSION:
+            graph.update(GRAPH_DEFAULTS)
+            state["graphDefaultsVersion"] = GRAPH_DEFAULTS_VERSION
+            state_path.write_text(json.dumps(state, indent=2) + "\n")
+            written.append(".obsidian/hcbrain.json")
         graph_path.write_text(json.dumps(graph, indent=2) + "\n")
         written.append(".obsidian/graph.json")
 
@@ -196,6 +228,21 @@ class Organiser:
                 f"  color: {color};",
                 "}",
                 f'.nav-folder-title[data-path="{slug}"] {{ font-weight: 600; border-left: 3px solid {color}; }}',
+            ]
+        lines += ["", "/* Validated Designs: product colour a shade lighter (longer prefixes last so they win) */"]
+        hvd = [s for s in self.tax.product_colors if s not in ("validated-designs", "well-architected-framework")]
+        for slug in sorted(hvd, key=len):
+            color = self.tax.hvd_color(slug)
+            lines += [
+                (f'.nav-folder-title[data-path^="validated-designs/{slug}"], '
+                 f'.nav-file-title[data-path^="validated-designs/{slug}"] {{'),
+                f"  color: {color};",
+                "}",
+                f'a.tag[href="#hvd/{slug}"], .multi-select-pill[data-tag="hvd/{slug}"] {{',
+                f"  background-color: color-mix(in srgb, {color} 22%, transparent);",
+                f"  color: {color};",
+                f"  border: 1px solid color-mix(in srgb, {color} 55%, transparent);",
+                "}",
             ]
         lines += ["", "/* Tags: products, types and editions */"]
         for prefix, colors in (
