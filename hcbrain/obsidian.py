@@ -5,6 +5,9 @@ knows as vaults, and there is no official command to add one. Obsidian keeps
 its vault list in `obsidian.json` in its config folder, so `hcbrain open`
 registers the brain there (only when Obsidian is not running, because Obsidian
 rewrites that file when it quits) and then opens `Home.md` through the URI.
+
+Without `-y` it changes nothing and only explains what it would do, so nobody
+edits Obsidian's settings or quits the app by accident.
 """
 
 from __future__ import annotations
@@ -147,36 +150,69 @@ def quit_obsidian() -> bool:
     return False
 
 
-def open_vault(vault: Path, restart: bool = False, dry_run: bool = False) -> int:
+def explain(vault: Path, restart: bool = False) -> str:
+    """What `hcbrain open -y` would do on this machine, without doing it."""
+    config = find_config()
+    target = vault.resolve()
+    built = (vault / "Home.md").exists()
+    installed = is_installed()
+    known = registered(config, vault)
+    running = is_running()
+    hint = INSTALL_HINTS.get(platform_key(), "download it from https://obsidian.md/download")
+    lines = [
+        "hcbrain open: open the brain as a vault in the Obsidian desktop app.",
+        "",
+        "Nothing has been changed. With -y (make open Y=1) this command will:",
+    ]
+    step = 1
+    if not known:
+        if running:
+            if restart:
+                lines.append(f"  {step}. Quit the running Obsidian app (macOS only), because Obsidian only reads its"
+                             " vault list at start-up.")
+            else:
+                lines.append(f"  {step}. Stop, because Obsidian is running. Quit Obsidian first, or add --restart"
+                             " (make open Y=1 RESTART=1) to let this command quit it on macOS.")
+            step += 1
+        lines.append(f"  {step}. Add {target} to Obsidian's vault list in {config}"
+                     " (existing vaults and settings are kept).")
+        step += 1
+    lines.append(f"  {step}. Open {open_uri(vault)}")
+    lines += [
+        "",
+        "Current state:",
+        f"  brain built:          {'yes' if built else 'no (run make sync first)'}",
+        f"  Obsidian installed:   {'yes' if installed else 'no (install: ' + hint + ')'}",
+        f"  already a vault:      {'yes' if known else 'no'}",
+        f"  Obsidian running:     {'yes' if running else 'no'}",
+        "",
+        "Run again with -y to go ahead: make open Y=1, or uv run hcbrain open -y",
+    ]
+    return "\n".join(lines)
+
+
+def open_vault(vault: Path, restart: bool = False) -> int:
     """Register the brain with Obsidian if needed and open it. Returns an exit code."""
     if not (vault / "Home.md").exists():
         log.error("%s has no Home.md yet. Build it first: make sync", vault)
         return 2
     if not is_installed():
         hint = INSTALL_HINTS.get(platform_key(), "download it from https://obsidian.md/download")
-        if not dry_run:
-            log.error("Obsidian is not installed. Install it with: %s", hint)
-            return 3
-        log.warning("Obsidian is not installed. Install it with: %s", hint)
+        log.error("Obsidian is not installed. Install it with: %s", hint)
+        return 3
     config = find_config()
     uri = open_uri(vault)
     if not registered(config, vault):
-        if is_running() and not dry_run:
+        if is_running():
             if not restart:
                 log.error("Obsidian is running, and it only picks up a new vault after a restart. "
-                          "Quit Obsidian and run this again, or pass --restart (macOS) to quit it for you.")
+                          "Quit Obsidian and run this again, or add --restart (macOS) to quit it for you.")
                 return 4
             if not quit_obsidian():
                 log.error("Could not quit Obsidian. Quit it yourself and run this again.")
                 return 4
-        if dry_run:
-            log.info("Would register %s in %s", vault.resolve(), config)
-        else:
-            register(config, vault)
-            log.info("Registered %s as an Obsidian vault (%s)", vault.resolve(), config)
-    if dry_run:
-        print(uri)
-        return 0
+        register(config, vault)
+        log.info("Registered %s as an Obsidian vault (%s)", vault.resolve(), config)
     log.info("Opening %s", uri)
     launch(uri)
     return 0

@@ -60,7 +60,8 @@ make sync PRODUCTS=vault,terraform
 
 `make help` lists every target. Without make, use `uv run hcbrain sync`.
 
-Then run `make open` to register `brain/` as a vault and open it in Obsidian at
+Then run `make open` to see what opening the vault will change, and
+`make open Y=1` to register `brain/` as a vault and open it in Obsidian at
 **Home** (install Obsidian first, for example `brew install --cask obsidian`).
 You can also open the folder by hand with Obsidian's "Open folder as vault".
 

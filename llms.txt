@@ -38,7 +38,7 @@ Run these steps in order on the user's machine. Each one is safe to repeat. Stop
    - Linux: `flatpak install -y flathub md.obsidian.Obsidian`, or the AppImage or .deb from https://obsidian.md/download
    - Windows: `winget install --id Obsidian.Obsidian -e`
 
-6. **Open the vault.** `make open`. It registers `brain/` in Obsidian's vault list and opens it at the Home note via an `obsidian://open` link. Obsidian only reads its vault list at start-up, so if it is already running the command stops and asks for it to be closed. Ask the user to quit Obsidian and run `make open` again, or, on macOS and with the user's agreement, run `make open RESTART=1` to quit it for them. `uv run hcbrain open --dry-run` prints the link without changing anything.
+6. **Open the vault.** First run `make open` on its own. It changes nothing and prints exactly what it would do on this machine: add `brain/` to Obsidian's vault list in Obsidian's settings file (`obsidian.json`) and open the Home note through an `obsidian://open` link. Show that output to the user and ask for permission. Only when they agree, run `make open Y=1`. Obsidian only reads its vault list at start-up, so the first time Obsidian must be closed: ask the user to quit it, or, on macOS and only with their agreement, run `make open Y=1 RESTART=1` to quit it for them. Never pass `Y=1` or `RESTART=1` without the user's yes.
 
 7. **Tell the user** the vault is open, how many notes were built (see the end of the `make sync` output) and to start at **Home**.
 

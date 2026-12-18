@@ -42,3 +42,20 @@ def test_open_uri_targets_home_note(tmp_path: Path):
 
 def test_open_vault_needs_a_built_brain(tmp_path: Path):
     assert obsidian.open_vault(tmp_path) == 2
+
+
+def test_open_without_yes_changes_nothing(tmp_path: Path, monkeypatch, capsys):
+    from hcbrain import cli
+
+    vault = tmp_path / "brain"
+    vault.mkdir()
+    (vault / "Home.md").write_text("# Home")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "cfg"))
+    monkeypatch.setattr(obsidian, "launch", lambda uri: (_ for _ in ()).throw(AssertionError("launched")))
+    monkeypatch.setattr(obsidian, "quit_obsidian", lambda: (_ for _ in ()).throw(AssertionError("quit")))
+    assert cli.main(["open", "-o", str(vault)]) == 0
+    out = capsys.readouterr().out
+    assert "Nothing has been changed" in out and "-y" in out
+    assert not list(tmp_path.rglob("obsidian.json"))
