@@ -13,8 +13,8 @@ wheels = [
 
 [[package]]
 name = "docsbrain"
-version = "0.1.0"
-source = { git = "https://github.com/abuxton/obsidian-vault-docsbrain?tag=v0.1.0#e754246ad5ef3c07145dba7eec743579e2dc180b" }
+version = "0.1.1"
+source = { git = "https://github.com/abuxton/obsidian-vault-docsbrain?tag=v0.1.1#9ce2ab53b0ae283b3c2dc22e87c8f6b775c6af51" }
 dependencies = [
     { name = "pyyaml" },
 ]
@@ -43,7 +43,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "docsbrain", git = "https://github.com/abuxton/obsidian-vault-docsbrain?tag=v0.1.0" }]
+requires-dist = [{ name = "docsbrain", git = "https://github.com/abuxton/obsidian-vault-docsbrain?tag=v0.1.1" }]
 
 [package.metadata.requires-dev]
 dev = [

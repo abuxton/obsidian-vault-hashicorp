@@ -61,7 +61,7 @@ note with the folder's own name inside that folder.
 | `up` | The navigation hub this note belongs to |
 | `related` | For Validated Design notes, the hub of the product they cover |
 | `study_guides` | Certification study guides that link to this note |
-| `tags` | `product/<slug>`, `type/<t>`, `edition/<e>`, `section/<product>/<section>`, `group/<g>`, `hvd/<product>`, `certification/<cert>` |
+| `tags` | `product/<slug>`, `type/<t>`, `edition/<e>`, `group/<g>`, `hvd/<product>`, `certification/<cert>` |
 
 ## Tips for agents
 
