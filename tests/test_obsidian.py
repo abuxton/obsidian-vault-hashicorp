@@ -59,3 +59,12 @@ def test_open_without_yes_changes_nothing(tmp_path: Path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "Nothing has been changed" in out and "-y" in out
     assert not list(tmp_path.rglob("obsidian.json"))
+
+
+def test_next_step_gives_make_commands_for_a_running_obsidian(monkeypatch):
+    monkeypatch.setattr(obsidian, "platform_key", lambda: "darwin")
+    text = "\n".join(obsidian.next_step(built=True, installed=True, known=False, running=True))
+    assert "make open Y=1 RESTART=1" in text
+    assert "--restart" not in text
+    assert obsidian.next_step(True, True, True, True)[-1].strip() == "make open Y=1"
+    assert "make sync" in "\n".join(obsidian.next_step(False, True, False, False))

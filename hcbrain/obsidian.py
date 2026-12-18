@@ -6,8 +6,9 @@ its vault list in `obsidian.json` in its config folder, so `hcbrain open`
 registers the brain there (only when Obsidian is not running, because Obsidian
 rewrites that file when it quits) and then opens `Home.md` through the URI.
 
-Without `-y` it changes nothing and only explains what it would do, so nobody
-edits Obsidian's settings or quits the app by accident.
+Without `-y` it changes nothing and only explains what it would do, including
+the exact command to run next, so nobody edits Obsidian's settings or quits
+the app by accident.
 """
 
 from __future__ import annotations
@@ -139,15 +140,59 @@ def launch(uri: str) -> None:
 
 
 def quit_obsidian() -> bool:
-    """Ask Obsidian to quit (macOS only). Returns True once it has stopped."""
+    """Quit Obsidian (macOS only). Returns True once it has stopped.
+
+    Asks politely first (AppleScript `quit`, which may show a one-time macOS
+    permission prompt), then falls back to SIGTERM, which Electron apps also
+    treat as a normal quit.
+    """
     if platform_key() != "darwin":
         return False
     subprocess.run(["osascript", "-e", 'quit app "Obsidian"'], capture_output=True, check=False)
-    for _ in range(20):
+    if _wait_stopped(10):
+        return True
+    log.info("Obsidian did not quit when asked; sending it a normal terminate signal")
+    subprocess.run(["pkill", "-TERM", "-x", "Obsidian"], capture_output=True, check=False)
+    return _wait_stopped(10)
+
+
+def _wait_stopped(seconds: float) -> bool:
+    for _ in range(int(seconds * 2)):
         if not is_running():
+            time.sleep(1)  # let it finish writing obsidian.json
             return True
         time.sleep(0.5)
     return False
+
+
+MAKE_YES = "make open Y=1"
+MAKE_RESTART = "make open Y=1 RESTART=1"
+
+
+def next_step(built: bool, installed: bool, known: bool, running: bool) -> list[str]:
+    """The exact commands to type next, given the current state."""
+    if not built:
+        return ["The brain is not built yet. Run:", "    make sync", "then run `make open` again."]
+    if not installed:
+        hint = INSTALL_HINTS.get(platform_key(), "download it from https://obsidian.md/download")
+        return ["Obsidian is not installed. Install it:", f"    {hint}", "then run:", f"    {MAKE_YES}"]
+    if known or not running:
+        return ["To go ahead, run:", f"    {MAKE_YES}"]
+    if platform_key() == "darwin":
+        return ["Obsidian is running, and it only reads its vault list when it starts. Either run",
+                f"    {MAKE_RESTART}",
+                "to let this command quit Obsidian for you (unsaved work in Obsidian is saved as usual), or",
+                "quit Obsidian yourself (Cmd+Q) and run:", f"    {MAKE_YES}"]
+    return ["Obsidian is running, and it only reads its vault list when it starts.",
+            "Quit Obsidian, then run:", f"    {MAKE_YES}"]
+
+
+USAGE = """\
+Options (make passes options as VAR=1, not as -flags):
+  make open                     explain only, change nothing (this screen)
+  make open Y=1                 do it
+  make open Y=1 RESTART=1       do it, quitting a running Obsidian first (macOS)
+  uv run hcbrain open -y --restart   the same without make"""
 
 
 def explain(vault: Path, restart: bool = False) -> str:
@@ -158,61 +203,57 @@ def explain(vault: Path, restart: bool = False) -> str:
     installed = is_installed()
     known = registered(config, vault)
     running = is_running()
-    hint = INSTALL_HINTS.get(platform_key(), "download it from https://obsidian.md/download")
     lines = [
-        "hcbrain open: open the brain as a vault in the Obsidian desktop app.",
+        "make open: open the brain as a vault in the Obsidian desktop app.",
         "",
-        "Nothing has been changed. With -y (make open Y=1) this command will:",
+        "Nothing has been changed. When you confirm, this command will:",
     ]
     step = 1
     if not known:
         if running:
-            if restart:
-                lines.append(f"  {step}. Quit the running Obsidian app (macOS only), because Obsidian only reads its"
-                             " vault list at start-up.")
-            else:
-                lines.append(f"  {step}. Stop, because Obsidian is running. Quit Obsidian first, or add --restart"
-                             " (make open Y=1 RESTART=1) to let this command quit it on macOS.")
+            lines.append(f"  {step}. Quit Obsidian (only with RESTART=1, macOS), because Obsidian only reads its"
+                         " vault list when it starts.")
             step += 1
-        lines.append(f"  {step}. Add {target} to Obsidian's vault list in {config}"
-                     " (existing vaults and settings are kept).")
+        lines.append(f"  {step}. Add {target} to Obsidian's vault list in")
+        lines.append(f"     {config} (your other vaults and settings are kept).")
         step += 1
-    lines.append(f"  {step}. Open {open_uri(vault)}")
+    lines.append(f"  {step}. Open Obsidian at the brain's Home note: {open_uri(vault)}")
     lines += [
         "",
-        "Current state:",
-        f"  brain built:          {'yes' if built else 'no (run make sync first)'}",
-        f"  Obsidian installed:   {'yes' if installed else 'no (install: ' + hint + ')'}",
-        f"  already a vault:      {'yes' if known else 'no'}",
-        f"  Obsidian running:     {'yes' if running else 'no'}",
+        "On this machine now:",
+        f"  brain built:              {'yes' if built else 'no'}",
+        f"  Obsidian installed:       {'yes' if installed else 'no'}",
+        f"  brain already a vault:    {'yes' if known else 'no'}",
+        f"  Obsidian running:         {'yes' if running else 'no'}",
         "",
-        "Run again with -y to go ahead: make open Y=1, or uv run hcbrain open -y",
+        *next_step(built, installed, known, running),
+        "",
+        USAGE,
     ]
     return "\n".join(lines)
 
 
 def open_vault(vault: Path, restart: bool = False) -> int:
     """Register the brain with Obsidian if needed and open it. Returns an exit code."""
-    if not (vault / "Home.md").exists():
-        log.error("%s has no Home.md yet. Build it first: make sync", vault)
-        return 2
-    if not is_installed():
-        hint = INSTALL_HINTS.get(platform_key(), "download it from https://obsidian.md/download")
-        log.error("Obsidian is not installed. Install it with: %s", hint)
-        return 3
+    built = (vault / "Home.md").exists()
+    installed = built and is_installed()
+    if not (built and installed):
+        log.error("\n".join(next_step(built, installed, False, False)))
+        return 2 if not built else 3
     config = find_config()
     uri = open_uri(vault)
     if not registered(config, vault):
         if is_running():
             if not restart:
-                log.error("Obsidian is running, and it only picks up a new vault after a restart. "
-                          "Quit Obsidian and run this again, or add --restart (macOS) to quit it for you.")
+                log.error("\n".join(next_step(True, True, False, True)))
                 return 4
+            log.info("Quitting Obsidian so it picks up the new vault")
             if not quit_obsidian():
-                log.error("Could not quit Obsidian. Quit it yourself and run this again.")
+                log.error("Could not quit Obsidian. Quit it yourself (Cmd+Q), then run:\n    %s", MAKE_YES)
                 return 4
         register(config, vault)
         log.info("Registered %s as an Obsidian vault (%s)", vault.resolve(), config)
     log.info("Opening %s", uri)
     launch(uri)
+    log.info("Done. Obsidian should now show the brain at Home.")
     return 0

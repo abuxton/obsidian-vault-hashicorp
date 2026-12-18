@@ -25,8 +25,8 @@ build: ## Rebuild the brain from the cached upstream, no network
 status: ## Show which upstream versions would be imported
 	$(UV) run hcbrain status
 
-open: ## Explain how brain/ opens in Obsidian; Y=1 to do it (RESTART=1 quits a running Obsidian on macOS)
-	$(UV) run hcbrain open $(if $(Y),--yes,) $(if $(RESTART),--restart,)
+open: ## Open brain/ in Obsidian. Alone it only explains; Y=1 does it; add RESTART=1 to quit a running Obsidian (macOS)
+	@$(UV) run --quiet hcbrain open $(if $(or $(Y),$(YES)),--yes,) $(if $(or $(RESTART),$(R)),--restart,)
 
 test: ## Run unit tests
 	$(UV) run pytest -q
