@@ -4,6 +4,8 @@ This repo builds an Obsidian vault (`brain/`) from hashicorp/web-unified-docs.
 
 - **Using the docs?** Read `brain/AGENTS.md`; it describes the vault layout and
   note properties. Search `brain/_meta/index.jsonl` to find pages.
+- **Setting the brain up for a user?** Follow `llms.txt` (clone, `make setup`,
+  `make sync`, install Obsidian, `make open`).
 - **Changing the importer?** Read `CONTRIBUTING.md` and `docs/DESIGN.md`.
 
 Tooling: use `make` (see `make help`); it wraps uv. `make setup` once, then

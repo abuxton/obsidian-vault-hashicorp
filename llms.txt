@@ -1,0 +1,66 @@
+# HashiCorp docs brain (Obsidian vault)
+
+> Builds an Obsidian vault (a reusable "brain") of the latest HashiCorp product documentation (Terraform, Vault, Consul, Nomad, Packer, Boundary, HCP and more) from hashicorp/web-unified-docs. The repository holds only the importer; the vault is generated locally into `brain/`. This file tells an agent how to fetch the repository, build the brain, install Obsidian and open the vault.
+
+Base URL: https://raw.githubusercontent.com/abuxton/obsidian-vault-hashicorp/main/
+
+Fetch this file with:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/abuxton/obsidian-vault-hashicorp/main/llms.txt
+```
+
+### Setup for agents
+
+Run these steps in order on the user's machine. Each one is safe to repeat. Stop and tell the user if a step fails, quoting the error.
+
+1. **Check the tools.** You need `git`, `make` and `uv`. Check with `git --version`, `make --version` and `uv --version`. If uv is missing, install it:
+   - macOS: `brew install uv`
+   - macOS or Linux without brew: `curl -LsSf https://astral.sh/uv/install.sh | sh`, then open a new shell or run `source $HOME/.local/bin/env`
+   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+   uv installs the right Python by itself. Do not use pip.
+
+2. **Get the repository.** Ask the user where to put it if they have not said; the default is the current directory.
+
+   ```sh
+   git clone https://github.com/abuxton/obsidian-vault-hashicorp.git
+   cd obsidian-vault-hashicorp
+   ```
+
+   If the folder already exists, `cd` into it and run `git pull --ff-only` instead.
+
+3. **Install dependencies.** `make setup` (runs `uv sync`).
+
+4. **Build the brain.** `make sync` fetches upstream docs and writes every product into `brain/` (about 6,000 notes, under a minute on a fast connection, about 60 MB). For a quick first try use `make sync PRODUCTS=vault,terraform`. When it finishes, `brain/Home.md` exists and `brain/_meta/build-report.md` lists any warnings.
+
+5. **Install Obsidian** if it is not installed. Ask the user before installing software.
+   - macOS: `brew install --cask obsidian` (check first with `ls /Applications/Obsidian.app`)
+   - Linux: `flatpak install -y flathub md.obsidian.Obsidian`, or the AppImage or .deb from https://obsidian.md/download
+   - Windows: `winget install --id Obsidian.Obsidian -e`
+
+6. **Open the vault.** First run `make open` on its own. It changes nothing and prints exactly what it would do on this machine: add `brain/` to Obsidian's vault list in Obsidian's settings file (`obsidian.json`) and open the Home note through an `obsidian://open` link. Show that output to the user and ask for permission. Only when they agree, run `make open Y=1`. Obsidian only reads its vault list at start-up, so the first time Obsidian must be closed: ask the user to quit it, or, on macOS and only with their agreement, run `make open Y=1 RESTART=1` to quit it for them. Never pass `Y=1` or `RESTART=1` without the user's yes.
+
+7. **Tell the user** the vault is open, how many notes were built (see the end of the `make sync` output) and to start at **Home**.
+
+To refresh the docs later, run `make sync` again from the repository folder; it only rewrites pages that changed.
+
+### Using the brain as an agent
+
+You do not need Obsidian to use the brain. After step 4, read `brain/AGENTS.md` for the layout and note properties, and search `brain/_meta/index.jsonl` (one JSON line per note with `note`, `title`, `description`, `product`, `edition`, `url`) to find pages, for example `grep -i '"product": "vault"' brain/_meta/index.jsonl | grep -i kv`. Notes are plain Markdown at paths that mirror developer.hashicorp.com URLs.
+
+## Docs
+
+- [README](README.md): what the vault contains and suggested Obsidian plugins
+- [Usage](docs/USAGE.md): every command and option, partial builds, offline builds, using the brain with agents
+- [Design](docs/DESIGN.md): how the importer works and known gaps
+- [Vault guide for agents](brain/AGENTS.md): layout of `brain/` and the note properties
+
+## Development
+
+- [Agent guide for this repository](AGENTS.md): rules for changing the importer
+- [Contributing](CONTRIBUTING.md): tests, linting and adding products
+
+## Upstream
+
+- [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs): source of the docs, licensed under the Business Source License 1.1
+- [Obsidian download](https://obsidian.md/download): installers for every platform

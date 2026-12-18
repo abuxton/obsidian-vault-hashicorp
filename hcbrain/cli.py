@@ -5,6 +5,8 @@
     python -m hcbrain fetch             # update the upstream cache only
     python -m hcbrain build --offline   # rebuild from the cache, no network
     python -m hcbrain status            # show what would be imported
+    python -m hcbrain open              # explain how brain/ would be opened in Obsidian
+    python -m hcbrain open -y           # register brain/ with Obsidian and open it
 """
 
 from __future__ import annotations
@@ -42,6 +44,13 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     sub.add_parser("fetch", parents=[common], help="fetch upstream only")
     sub.add_parser("build", parents=[common], help="build the brain from the cached upstream")
     sub.add_parser("status", parents=[common], help="show sources, latest versions and unknown upstream folders")
+    op = sub.add_parser("open", help="open the brain in Obsidian (explains only; add -y to act)")
+    op.add_argument("-y", "--yes", action="store_true",
+                    help="really register the vault in Obsidian's settings and open it")
+    op.add_argument("-o", "--out", type=Path, default=REPO_ROOT / "brain", help="Obsidian vault folder")
+    op.add_argument("--restart", action="store_true",
+                    help="quit a running Obsidian so it picks up the new vault (macOS)")
+    op.add_argument("-v", "--verbose", action="store_true")
     return ap.parse_args(argv)
 
 
@@ -49,6 +58,12 @@ def main(argv: list[str] | None = None) -> int:
     args = _args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(levelname)-7s %(message)s")
+    if args.cmd == "open":
+        from .obsidian import explain, open_vault
+        if not args.yes:
+            print(explain(args.out, restart=args.restart))
+            return 0
+        return open_vault(args.out, restart=args.restart)
     config = load_config(args.config)
     only = {p.strip() for p in args.products.split(",") if p.strip()} or None
     if only:

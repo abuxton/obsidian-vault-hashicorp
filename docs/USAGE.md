@@ -23,6 +23,7 @@ bin/hcbrain <command> [options]      # same thing, from any directory
 | `sync` | Fetch the latest upstream, then build the brain. Use this normally. |
 | `fetch` | Update the cached upstream clone only. |
 | `build` | Rebuild from the cached clone without touching the network. |
+| `open` | Open `brain/` in the Obsidian app at Home. On its own it changes nothing: it prints what it would do on this machine. With `-y` (`make open Y=1`) it adds `brain/` to Obsidian's vault list (`obsidian.json`) and opens it. Obsidian must be closed the first time, because it only reads its vault list at start-up; `--restart` (`make open Y=1 RESTART=1`) quits it for you on macOS. |
 | `status` | Print each source and the version that would be imported, and any upstream folders that `config/products.yaml` does not cover. |
 
 ## Options

@@ -29,6 +29,19 @@ linkable HashiCorp documentation.
 
 ## Quick start
 
+**Using an AI agent?** Point it at [llms.txt](llms.txt). It has the full setup
+for any agent: clone, `make setup`, `make sync`, install Obsidian and open the
+vault. For example, tell your agent:
+
+```text
+Fetch https://raw.githubusercontent.com/abuxton/obsidian-vault-hashicorp/main/llms.txt and follow it to set up the HashiCorp docs brain.
+```
+
+or read it yourself with
+`curl -fsSL https://raw.githubusercontent.com/abuxton/obsidian-vault-hashicorp/main/llms.txt`.
+
+By hand:
+
 Requirements: git, make and [uv](https://docs.astral.sh/uv/)
 (`brew install uv`, or `curl -LsSf https://astral.sh/uv/install.sh | sh`).
 uv installs the right Python and dependencies for you.
@@ -47,7 +60,10 @@ make sync PRODUCTS=vault,terraform
 
 `make help` lists every target. Without make, use `uv run hcbrain sync`.
 
-Then open the `brain/` folder as a vault in Obsidian and start at **Home**.
+Then run `make open` to see what opening the vault will change, and
+`make open Y=1` to register `brain/` as a vault and open it in Obsidian at
+**Home** (install Obsidian first, for example `brew install --cask obsidian`).
+You can also open the folder by hand with Obsidian's "Open folder as vault".
 
 ## What you get
 
