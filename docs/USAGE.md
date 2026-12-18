@@ -1,0 +1,87 @@
+# Usage
+
+The orchestrator is the `hcbrain` Python package. Run it with any of:
+
+```sh
+python3 -m hcbrain <command> [options]
+bin/hcbrain <command> [options]      # same thing, from any directory
+make <target>                        # wrappers for the common cases
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `sync` | Fetch the latest upstream, then build the brain. Use this normally. |
+| `fetch` | Update the cached upstream clone only. |
+| `build` | Rebuild from the cached clone without touching the network. |
+| `status` | Print each source and the version that would be imported, and any upstream folders that `config/products.yaml` does not cover. |
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-p, --products vault,terraform` | all | Only import these product slugs. Other products already in `brain/` are left alone. |
+| `-o, --out PATH` | `brain/` | Vault folder to write to. |
+| `--cache PATH` | `.cache/web-unified-docs` | Where the upstream clone lives. |
+| `--ref BRANCH` | `main` (from config) | Upstream branch to build from. |
+| `--offline` | off | Use the cached clone even for `sync`. |
+| `-c, --config FILE` | `config/products.yaml` | Products and sources to import. |
+| `-v, --verbose` | off | Debug logging, including every git command. |
+
+Make targets accept `PRODUCTS=`: `make sync PRODUCTS=vault,consul`.
+
+## What a run does
+
+1. **Fetch.** A shallow, blobless clone of web-unified-docs (no file contents
+   yet). Later runs fetch only the newest commit.
+2. **Pick versions.** For each source in `config/products.yaml`, list the
+   version folders from git and choose the latest stable one, using the same
+   rules as upstream's `gather-version-metadata.mjs`.
+3. **Sparse checkout.** Download only those version folders plus shared
+   partials. That is roughly 7% of the upstream repository.
+4. **Convert.** Each `.mdx` page becomes a Markdown note: partials are inlined,
+   edition-specific blocks are kept or dropped for the right product, JSX
+   components become Obsidian callouts, and code blocks are left untouched.
+5. **Link.** Site links become wikilinks when the target page is in the brain
+   (following upstream redirects), and absolute developer.hashicorp.com links
+   otherwise. Heading anchors map to Obsidian heading links.
+6. **Hubs.** Navigation hubs are generated from upstream `*-nav-data.json`
+   files, plus a hub per product and the Home note.
+7. **Clean up.** Notes that disappeared upstream are deleted, using
+   `brain/_meta/manifest.txt`. Hand-written files are never touched.
+
+After a run, read `brain/_meta/build-report.md` for warnings (missing partials,
+duplicate URLs) and the internal links that could not be resolved.
+
+## Keeping the brain fresh
+
+Run `make sync` whenever you want the latest docs. It is idempotent: files whose
+content did not change are not rewritten, so timestamps only move for pages that
+really changed. Generated notes are git-ignored and never committed.
+
+## Using the brain with agents
+
+- Point the agent at `brain/AGENTS.md` first; it explains the layout and the
+  note properties.
+- `brain/_meta/index.jsonl` has one line per note (`note`, `title`,
+  `description`, `product`, `source`, `edition`, `url`). It is the cheapest way
+  to find the right page:
+
+  ```sh
+  grep -i '"product": "vault"' brain/_meta/index.jsonl | grep -i 'kv'
+  ```
+
+- Every note carries its canonical `url`, so answers can cite
+  developer.hashicorp.com.
+- Restrict by edition with the `edition` property or the `edition/*` tags.
+
+## Troubleshooting
+
+- **`git` errors on fetch**: delete `.cache/` (`make clean`) and run `sync`
+  again; the clone is disposable.
+- **A product is missing**: run `python3 -m hcbrain status`. If upstream added a
+  new folder it is listed under "not in config/products.yaml"; add a source for
+  it (see [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-product-or-source)).
+- **Obsidian shows raw HTML or odd blocks**: check the page's `upstream_path`
+  and open an issue with the snippet; the converter is in `hcbrain/mdx.py`.

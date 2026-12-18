@@ -1,0 +1,24 @@
+# Upstream clone used by the importer
+/.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Generated brain content is never committed; build it locally with `make sync`.
+# Hand-written files in brain/ stay tracked.
+/brain/*
+!/brain/AGENTS.md
+!/brain/.obsidian/
+/brain/.obsidian/workspace*.json
+/brain/.obsidian/plugins/
+/brain/.obsidian/cache
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Run the orchestrator from anywhere: bin/hcbrain sync --products vault
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+exec "${PYTHON:-python3}" -m hcbrain "$@"
