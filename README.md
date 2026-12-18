@@ -20,19 +20,23 @@ linkable HashiCorp documentation.
 
 ## Quick start
 
-Requirements: Python 3.10+ and git.
+Requirements: git, make and [uv](https://docs.astral.sh/uv/)
+(`brew install uv`, or `curl -LsSf https://astral.sh/uv/install.sh | sh`).
+uv installs the right Python and dependencies for you.
 
 ```sh
 git clone https://github.com/abuxton/obsidian-vault-hashicorp.git
 cd obsidian-vault-hashicorp
-python3 -m pip install -r requirements.txt
+make setup                       # uv sync: Python 3.12 + dependencies in .venv
 
 # Fetch upstream and build everything (about 30 seconds, ~6,000 notes)
-python3 -m hcbrain sync          # or: make sync, or: bin/hcbrain sync
+make sync
 
 # Or just a couple of products while you try it out
-python3 -m hcbrain sync --products vault,terraform
+make sync PRODUCTS=vault,terraform
 ```
+
+`make help` lists every target. Without make, use `uv run hcbrain sync`.
 
 Then open the `brain/` folder as a vault in Obsidian and start at **Home**.
 
