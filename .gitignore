@@ -15,6 +15,10 @@ __pycache__/
 !/brain/AGENTS.md
 !/brain/.obsidian/
 /brain/.obsidian/workspace*.json
+# written by the organiser on every build from config/taxonomy.yaml
+/brain/.obsidian/graph.json
+/brain/.obsidian/appearance.json
+/brain/.obsidian/snippets/
 /brain/.obsidian/plugins/
 /brain/.obsidian/cache
 

@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 from .build import Builder
+from .certifications import load_cert_config, load_guides
 from .config import DEFAULT_CONFIG, REPO_ROOT, load_config
 from .upstream import Upstream
 
@@ -83,6 +84,11 @@ def main(argv: list[str] | None = None) -> int:
 
     builder = Builder(config, args.cache, args.out, ref_for_assets=args.ref or config.ref)
     builder.load(resolved)
+    guides, cert_warnings = load_guides(
+        config.site, args.cache.parent / "certifications", load_cert_config(), offline=offline
+    )
+    builder.guides = [g for g in guides if not only or g.product in only]
+    builder.warnings += [f"certifications: {w}" for w in cert_warnings]
     stats = builder.write(resolved, up.commit(), up.commit_date())
     removed = builder.cleanup({s.product for s in sources} if only else None)
     log.info("Wrote %d notes (%d files touched, %d stale removed) in %.0fs",
