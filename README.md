@@ -1,5 +1,11 @@
 # HashiCorp docs brain (Obsidian vault)
 
+[![CI](https://img.shields.io/github/actions/workflow/status/abuxton/obsidian-vault-hashicorp/ci.yml?branch=main&label=CI)](https://github.com/abuxton/obsidian-vault-hashicorp/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/abuxton/obsidian-vault-hashicorp)](https://github.com/abuxton/obsidian-vault-hashicorp/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
+[![Built with docsbrain](https://img.shields.io/badge/built_with-docsbrain_v0.1.1-blue)](https://github.com/abuxton/obsidian-vault-docsbrain)
+[![Obsidian](https://img.shields.io/badge/Obsidian-vault-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
+
 An [Obsidian](https://obsidian.md) vault built from
 [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs), the
 source of <https://developer.hashicorp.com>. It is meant to be a reusable "brain"
