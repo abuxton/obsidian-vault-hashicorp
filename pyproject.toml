@@ -1,10 +1,10 @@
 [project]
-name = "hcbrain"
-version = "0.1.0"
-description = "Build an Obsidian vault (a reusable 'brain') from hashicorp/web-unified-docs"
+name = "obsidian-vault-hashicorp"
+version = "0.2.0"
+description = "An Obsidian vault (a reusable 'brain') built from hashicorp/web-unified-docs with docsbrain"
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = ["PyYAML>=6.0"]
+requires-python = ">=3.11"
+dependencies = ["docsbrain"]
 license = { text = "MIT" }
 keywords = ["obsidian", "hashicorp", "terraform", "vault", "documentation", "llms-txt"]
 
@@ -15,19 +15,15 @@ Issues = "https://github.com/abuxton/obsidian-vault-hashicorp/issues"
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.5"]
 
-[project.scripts]
-hcbrain = "hcbrain.cli:main"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-packages = ["hcbrain"]
+[tool.uv.sources]
+docsbrain = { git = "https://github.com/abuxton/obsidian-vault-docsbrain", tag = "v0.1.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"

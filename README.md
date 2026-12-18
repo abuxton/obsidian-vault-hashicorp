@@ -58,7 +58,7 @@ make sync
 make sync PRODUCTS=vault,terraform
 ```
 
-`make help` lists every target. Without make, use `uv run hcbrain sync`.
+`make help` lists every target. Without make, use `uv run docsbrain sync`.
 
 Then run `make open` to see what opening the vault will change, and
 `make open Y=1` to register `brain/` as a vault and open it in Obsidian at
@@ -103,7 +103,7 @@ The vault works with core Obsidian only. These community plugins make it nicer:
 | [Breadcrumbs](https://github.com/SkepticMystic/breadcrumbs) | Uses the `up` property to show Home > product > section trails |
 | [Omnisearch](https://github.com/scambier/obsidian-omnisearch) | Fast full-text search across ~6,000 notes |
 
-Colours come from a CSS snippet (`.obsidian/snippets/hcbrain.css`) and graph
+Colours come from a CSS snippet (`.obsidian/snippets/hashicorp-brain.css`) and graph
 colour groups that every build writes from `config/taxonomy.yaml`. The snippet
 is switched on automatically; if not, enable it under Settings > Appearance >
 CSS snippets.
@@ -113,16 +113,18 @@ properties without any community plugin.
 
 ## What this repository holds
 
-This repository holds only the importer and the tooling that organises the
-vault. The generated notes are never committed: `brain/` is git-ignored apart
+This repository holds the configuration for the vault (`config/`), the
+hand-written guide files and the make targets. The importer itself is
+[docsbrain](https://github.com/abuxton/obsidian-vault-docsbrain), a separate MIT-licensed toolkit that uv installs as a
+dependency; its `mdx` adapter reads the web-unified-docs layout. The generated notes are never committed: `brain/` is git-ignored apart
 from the hand-written guide files, and everyone builds the vault locally with
 `make sync`. The certification study guides are fetched from
-developer.hashicorp.com at build time (cached in `.cache/certifications`).
+developer.hashicorp.com at build time (cached in `.cache/hashicorp-brain/certifications`).
 
 ## Licence
 
-The tooling in this repository (the `hcbrain` importer, organiser, config and
-guide files) is released under the [MIT License](LICENSE).
+The tooling in this repository (config, Makefile and guide files) and the
+docsbrain importer is released under the [MIT License](LICENSE).
 
 The vault it builds is not. Its notes are derived from
 hashicorp/web-unified-docs and developer.hashicorp.com, which HashiCorp
