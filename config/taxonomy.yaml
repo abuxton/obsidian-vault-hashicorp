@@ -6,8 +6,9 @@
 #            note gets `type: <id>` and a `type/<id>` tag; product hubs list
 #            notes by type, and Home links each type across products.
 # editions:  extra edition tags from the URL, on top of the source's editions.
-# colors:    product colours (graph, file explorer, tags) and type colours
-#            (tag pills). Hex RGB.
+# colors:    product colours (graph, file explorer, tags), type colours
+#            (tag pills), and a lighter product shade for Validated Designs.
+#            Hex RGB.
 # related:   products shown as "Related products" on each other's hubs.
 
 types:
@@ -66,6 +67,9 @@ colors:
     hcp: '#9AA3AF'
     validated-designs: '#14B8A6'
     well-architected-framework: '#64748B'
+  # Validated Designs notes use their product's colour mixed with this much
+  # white (0 = same colour, 1 = white), in the graph, file explorer and tags.
+  hvd_lighten: 0.45
   types:
     release-notes: '#94A3B8'
     api: '#0EA5E9'

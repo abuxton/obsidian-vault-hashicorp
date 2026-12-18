@@ -72,7 +72,9 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
 - **Hubs across products.** `_hubs/All - <type>`, `_hubs/All - <edition>`,
   `_hubs/All - Validated designs by product`, `_hubs/All - Learning guides`,
   `_hubs/All - Certifications`, all linked from Home.
-- **Colours.** Graph colour groups per product (hubs in white), and a CSS
+- **Colours.** Graph colour groups per product (hubs in white). Validated
+  Design notes about a product use that product's colour a shade lighter
+  (`hvd_lighten` in the taxonomy), so HVD material stands out by product. A CSS
   snippet colouring product folders and `product/`, `type/` and `edition/`
   tags. Written into `.obsidian/` by merging, so other graph settings you change
   in Obsidian survive a rebuild.
