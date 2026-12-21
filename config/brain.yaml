@@ -32,7 +32,31 @@ license:
   notice: The documentation in this vault is generated from hashicorp/web-unified-docs, which IBM Corp. (HashiCorp)
     licenses under the Business Source License 1.1. If you share a built vault, follow those licence terms. This
     vault is not affiliated with or endorsed by HashiCorp or IBM.
+# One Obsidian vault per product (vaults/hashicorp-<product>/), plus a small hub vault
+# (vaults/hashicorp-hub/) whose graph shows one logo per product vault. Links between
+# products open the other product's vault. "Vault" here is an Obsidian vault; HashiCorp
+# Vault is the product in vaults/hashicorp-vault/.
+vaults:
+  terraform: {title: HashiCorp Terraform, folder: hashicorp-terraform, products: [terraform]}
+  packer: {title: HashiCorp Packer, folder: hashicorp-packer, products: [packer]}
+  nomad: {title: HashiCorp Nomad, folder: hashicorp-nomad, products: [nomad]}
+  vagrant: {title: HashiCorp Vagrant, folder: hashicorp-vagrant, products: [vagrant]}
+  vault: {title: HashiCorp Vault, folder: hashicorp-vault, products: [vault]}
+  vault-radar: {title: HCP Vault Radar, folder: hashicorp-vault-radar, products: [vault-radar]}
+  boundary: {title: HashiCorp Boundary, folder: hashicorp-boundary, products: [boundary]}
+  sentinel: {title: HashiCorp Sentinel, folder: hashicorp-sentinel, products: [sentinel]}
+  consul: {title: HashiCorp Consul, folder: hashicorp-consul, products: [consul]}
+  hcp: {title: HashiCorp Cloud Platform, folder: hashicorp-hcp, products: [hcp]}
+  validated-designs: {title: HashiCorp Validated Designs, folder: hashicorp-validated-designs, products: [validated-designs]}
+  well-architected-framework: {title: Well-Architected Framework, folder: hashicorp-well-architected-framework,
+    products: [well-architected-framework]}
+hub:
+  title: HashiCorp docs hub
+  folder: hashicorp-hub
+  description: One note per product vault. Click a logo, then "Open the ... vault".
 obsidian:
+  # Hand-written files copied into every vault (.obsidian files only when missing).
+  template: config/vault
   legacy_names:
   - hcbrain
   # Product logos on the product hubs, drawn as graph nodes by the Extended Graph plugin.
@@ -48,8 +72,10 @@ obsidian:
     extended-graph:
       repo: ElsaTam/obsidian-extended-graph
       version: 2.7.6
-      description: draws the product logos as graph nodes
+      description: draws the product logos as graph nodes in the hub vault
+      hub_only: true
       settings:
+        maxNodes: 200
         imageProperties: [image]
         enableFeatures:
           graph: {auto-enabled: true, imagesFromProperty: true}

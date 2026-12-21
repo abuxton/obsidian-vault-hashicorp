@@ -9,20 +9,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Generated brain content is never committed; build it locally with `make sync`.
-# Hand-written files in brain/ stay tracked.
-/brain/*
-!/brain/AGENTS.md
-!/brain/.obsidian/
-/brain/.obsidian/workspace*.json
-# written by the organiser on every build from config/taxonomy.yaml
-/brain/.obsidian/graph.json
-/brain/.obsidian/appearance.json
-/brain/.obsidian/hashicorp-brain.json
-/brain/.obsidian/hcbrain.json
-/brain/.obsidian/snippets/
-/brain/.obsidian/plugins/
-/brain/.obsidian/cache
+# Generated vaults are never committed; build them locally with `make sync`.
+# Hand-written vault files live in config/vault/ and are copied into every vault.
+/vaults/
+# the single vault older versions built
+/brain/
 
 # OS / editor
 .DS_Store

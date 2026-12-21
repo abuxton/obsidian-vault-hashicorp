@@ -60,3 +60,15 @@ def test_product_logos_and_graph_plugin():
         assert config.products[slug].image.endswith(".svg"), slug
     plugin = next(p for p in config.plugins if p.id == "extended-graph")
     assert plugin.settings["imageProperties"] == [config.images.property]
+
+
+def test_one_vault_per_product_and_a_hub():
+    config = load_config(CONFIG)
+    in_vaults = {s for v in config.vaults.values() for s in v.products}
+    assert in_vaults == {p.slug for p in config.enabled_products()}, "every product needs a vault"
+    folders = [v.folder for v in config.vaults.values()]
+    assert config.hub and config.hub.folder not in folders
+    assert len(set(folders)) == len(folders)
+    assert config.template and (config.template / "AGENTS.md").is_file()
+    plugin = next(p for p in config.plugins if p.id == "extended-graph")
+    assert plugin.hub_only

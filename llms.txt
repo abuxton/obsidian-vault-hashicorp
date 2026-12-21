@@ -1,6 +1,6 @@
 # HashiCorp docs brain (Obsidian vault)
 
-> Builds an Obsidian vault (a reusable "brain") of the latest HashiCorp product documentation (Terraform, Vault, Consul, Nomad, Packer, Boundary, HCP and more) from hashicorp/web-unified-docs. The repository holds only the importer; the vault is generated locally into `brain/`. This file tells an agent how to fetch the repository, build the brain, install Obsidian and open the vault.
+> Builds an Obsidian vault (a reusable "brain") of the latest HashiCorp product documentation (Terraform, Vault, Consul, Nomad, Packer, Boundary, HCP and more) from hashicorp/web-unified-docs. The repository holds only the importer; the vaults are generated locally into `vaults/`: one Obsidian vault per product plus a hub vault that links them. This file tells an agent how to fetch the repository, build the brain, install Obsidian and open the vault.
 
 Base URL: https://raw.githubusercontent.com/abuxton/obsidian-vault-hashicorp/main/
 
@@ -31,14 +31,14 @@ Run these steps in order on the user's machine. Each one is safe to repeat. Stop
 
 3. **Install dependencies.** `make setup` (runs `uv sync`, which also installs the docsbrain importer).
 
-4. **Build the brain.** `make sync` fetches upstream docs and writes every product into `brain/` (about 6,000 notes, under a minute on a fast connection, about 60 MB). For a quick first try use `make sync PRODUCTS=vault,terraform`. When it finishes, `brain/Home.md` exists and `brain/_meta/build-report.md` lists any warnings.
+4. **Build the brain.** `make sync` fetches upstream docs and writes one Obsidian vault per product into `vaults/hashicorp-<product>/` plus the hub `vaults/hashicorp-hub/` (about 6,000 notes, about a minute on a fast connection, about 60 MB). For a quick first try use `make sync VAULT=vault`. When it finishes, each vault has `Home.md` and `_meta/build-report.md` lists any warnings.
 
 5. **Install Obsidian** if it is not installed. Ask the user before installing software.
    - macOS: `brew install --cask obsidian` (check first with `ls /Applications/Obsidian.app`)
    - Linux: `flatpak install -y flathub md.obsidian.Obsidian`, or the AppImage or .deb from https://obsidian.md/download
    - Windows: `winget install --id Obsidian.Obsidian -e`
 
-6. **Open the vault.** First run `make open` on its own. It changes nothing and prints exactly what it would do on this machine: add `brain/` to Obsidian's vault list in Obsidian's settings file (`obsidian.json`) and open the Home note through an `obsidian://open` link. Show that output to the user and ask for permission. Only when they agree, run `make open Y=1`. Obsidian only reads its vault list at start-up, so the first time Obsidian must be closed: ask the user to quit it, or, on macOS and only with their agreement, run `make open Y=1 RESTART=1` to quit it for them. Never pass `Y=1` or `RESTART=1` without the user's yes. Pass these to make as `VAR=1`; make rejects `-y` or `--restart`. When `make open` stops, it prints the exact command to run next.
+6. **Open the vault.** First run `make open` on its own. It changes nothing and prints exactly what it would do on this machine: add the hub and every built product vault to Obsidian's vault list in Obsidian's settings file (`obsidian.json`) and open the hub's Home note through an `obsidian://open` link. `make open-<product>` opens one product vault instead. Show that output to the user and ask for permission. Only when they agree, run `make open Y=1`. Obsidian only reads its vault list at start-up, so the first time Obsidian must be closed: ask the user to quit it, or, on macOS and only with their agreement, run `make open Y=1 RESTART=1` to quit it for them. Never pass `Y=1` or `RESTART=1` without the user's yes. Pass these to make as `VAR=1`; make rejects `-y` or `--restart`. When `make open` stops, it prints the exact command to run next.
 
 7. **Tell the user** the vault is open, how many notes were built (see the end of the `make sync` output) and to start at **Home**.
 
@@ -46,14 +46,14 @@ To refresh the docs later, run `make sync` again from the repository folder; it 
 
 ### Using the brain as an agent
 
-You do not need Obsidian to use the brain. After step 4, read `brain/AGENTS.md` for the layout and note properties, and search `brain/_meta/index.jsonl` (one JSON line per note with `note`, `title`, `description`, `product`, `edition`, `url`) to find pages, for example `grep -i '"product": "vault"' brain/_meta/index.jsonl | grep -i kv`. Notes are plain Markdown at paths that mirror developer.hashicorp.com URLs.
+You do not need Obsidian to use the brain. After step 4, read `config/vault/AGENTS.md` for the layout and note properties, and search `vaults/*/_meta/index.jsonl` (one JSON line per note with `note`, `title`, `description`, `product`, `edition`, `url`) to find pages, for example `grep -i kv vaults/hashicorp-vault/_meta/index.jsonl`. Notes are plain Markdown at paths that mirror developer.hashicorp.com URLs.
 
 ## Docs
 
 - [README](README.md): what the vault contains and suggested Obsidian plugins
 - [Usage](docs/USAGE.md): every command and option, partial builds, offline builds, using the brain with agents
 - [Design](docs/DESIGN.md): how the importer works and known gaps
-- [Vault guide for agents](brain/AGENTS.md): layout of `brain/` and the note properties
+- [Vault guide for agents](config/vault/AGENTS.md): layout of each vault and the note properties
 
 ## Development
 

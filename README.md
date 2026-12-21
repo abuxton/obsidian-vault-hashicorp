@@ -64,33 +64,44 @@ make setup                       # uv sync: Python 3.12 + dependencies in .venv
 # Fetch upstream and build everything (about 30 seconds, ~6,000 notes)
 make sync
 
-# Or just a couple of products while you try it out
-make sync PRODUCTS=vault,terraform
+# Or just one product vault while you try it out
+make sync VAULT=vault
 ```
 
 `make help` lists every target. Without make, use `uv run docsbrain sync`.
 
-Then run `make open` to see what opening the vault will change, and
-`make open Y=1` to register `brain/` as a vault and open it in Obsidian at
-**Home** (install Obsidian first, for example `brew install --cask obsidian`).
-You can also open the folder by hand with Obsidian's "Open folder as vault".
+Then run `make open` to see what opening the vaults will change, and
+`make open Y=1` to register the hub and every product vault with Obsidian and
+open the hub at **Home** (install Obsidian first, for example
+`brew install --cask obsidian`). `make open-vault Y=1` opens the HashiCorp Vault
+product vault instead. You can also open a folder by hand with Obsidian's
+"Open folder as vault", but links between vaults only work for vaults Obsidian
+knows.
 
 ## What you get
 
+One Obsidian vault per product, plus a hub. "Vault" below means an Obsidian
+vault; HashiCorp Vault is the product in `vaults/hashicorp-vault/`.
+
 ```
-brain/
-├── Home.md                       start here: products by group and edition
-├── AGENTS.md                     how the vault is laid out (for agents and people)
-├── _hubs/                        product, navigation, type, edition, certification hubs
-├── terraform/ vault/ consul/ ... one note per docs page, path = site URL
-│   └── tutorials/...             imported certification study guides
-└── _meta/                        index.jsonl, build.json, build-report.md
+vaults/
+├── hashicorp-hub/                start here: one note (and logo) per product vault
+├── hashicorp-terraform/          one Obsidian vault per product:
+│   ├── Home.md                   this product, cross-product hubs, other vaults
+│   ├── AGENTS.md                 how the vault is laid out (for agents and people)
+│   ├── _hubs/                    product, navigation, type, edition, certification hubs
+│   ├── terraform/...             one note per docs page, path = site URL
+│   └── _meta/                    index.jsonl, build.json, build-report.md
+├── hashicorp-vault/ hashicorp-consul/ ...
 ```
+
+A link from one product to another (for example a Terraform page that links to a
+Vault page) opens the other product's vault at that page.
 
 Each note keeps the upstream title and description and adds properties
 (`product`, `source`, `section`, `type`, `edition`, `version`, `url`, `up`,
 `related`, `study_guides`, `tags`).
-See [brain/AGENTS.md](brain/AGENTS.md) for the full schema.
+See [config/vault/AGENTS.md](config/vault/AGENTS.md) (copied into every vault) for the full schema.
 
 ## Documentation
 
@@ -120,8 +131,9 @@ CSS snippets.
 
 ### Product logos in the graph
 
-Each product hub carries its product logomark (`image:` property, files in
-`brain/_assets/logos/`). The logos come from HashiCorp's
+Each product vault's note in the hub vault, and each product hub, carries its
+product logomark (`image:` property, files in `_assets/logos/`), so the hub
+vault's graph is one logo per product. The logos come from HashiCorp's
 [product logo pack](https://www.hashicorp.com/en/brand/hcp-product-logos),
 downloaded into `.cache/` at build time and never committed; they are used
 unmodified, so check HashiCorp's [trademark policy](https://www.hashicorp.com/trademark-policy)
@@ -131,7 +143,8 @@ Well-Architected Framework have no logomark in the pack and stay coloured dots.
 The core graph cannot draw images, so the logos need the
 [Extended Graph](https://github.com/ElsaTam/obsidian-extended-graph) plugin.
 `make plugins` explains what it would install and `make plugins Y=1` installs
-it into the vault with images switched on. Turn on community plugins once in
+it into the hub vault with images switched on. It stays out of the product
+vaults, whose graphs are too big for it. Turn on community plugins once in
 Obsidian if it asks, then reload the vault. To undo, disable or delete the
 plugin in Settings > Community plugins.
 
@@ -143,8 +156,8 @@ properties without any community plugin.
 This repository holds the configuration for the vault (`config/`), the
 hand-written guide files and the make targets. The importer itself is
 [docsbrain](https://github.com/abuxton/obsidian-vault-docsbrain), a separate MIT-licensed toolkit that uv installs as a
-dependency; its `mdx` adapter reads the web-unified-docs layout. The generated notes are never committed: `brain/` is git-ignored apart
-from the hand-written guide files, and everyone builds the vault locally with
+dependency; its `mdx` adapter reads the web-unified-docs layout. The generated notes are never committed: `vaults/` is git-ignored and the
+hand-written guide files live in `config/vault/`, and everyone builds the vault locally with
 `make sync`. The certification study guides are fetched from
 developer.hashicorp.com at build time (cached in `.cache/hashicorp-brain/certifications`).
 
