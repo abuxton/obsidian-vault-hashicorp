@@ -79,7 +79,7 @@ collections:
   product: validated-designs
   title: Validated designs
   description: HashiCorp Validated Designs that cover this product.
-  lighten: 0.45
+  lighten: 0            # product colours as they are
   exclude:
   - well-architected-framework
 home_heading: Guidance and learning

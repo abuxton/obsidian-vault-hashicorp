@@ -85,3 +85,9 @@ def test_mdx_directives_and_enterprise_badge():
     assert set(tags.values()) <= sources, "directive tag points at an unknown source"
     badge = load_badges(config.adapter_options["badges"])["EnterpriseAlert"]
     assert (badge.edition, badge.label, badge.shared_with) == ("enterprise", "Enterprise", "community")
+
+
+def test_graph_layout():
+    config = load_config(CONFIG)
+    assert config.graph["repelStrength"] > 10 and config.graph["linkStrength"] < 1
+    assert config.hub.graph["nodeSizeMultiplier"] > 1

@@ -47,14 +47,35 @@ vaults:
   sentinel: {title: HashiCorp Sentinel, folder: hashicorp-sentinel, products: [sentinel]}
   consul: {title: HashiCorp Consul, folder: hashicorp-consul, products: [consul]}
   hcp: {title: HashiCorp Cloud Platform, folder: hashicorp-hcp, products: [hcp]}
-  validated-designs: {title: HashiCorp Validated Designs, folder: hashicorp-validated-designs, products: [validated-designs]}
+  validated-designs: {title: HashiCorp Validated Designs, folder: hashicorp-validated-designs, products: [validated-designs], hub_color: '#4B5563'}
   well-architected-framework: {title: Well-Architected Framework, folder: hashicorp-well-architected-framework,
     products: [well-architected-framework]}
 hub:
   title: HashiCorp docs hub
   folder: hashicorp-hub
   description: One note per product vault. Click a logo, then "Open the ... vault".
+  # A few big logo nodes, well apart, on loose springs.
+  graph:
+    repelStrength: 20
+    linkStrength: 0.4
+    centerStrength: 0.4
+    linkDistance: 400
+    nodeSizeMultiplier: 2.5
+    lineSizeMultiplier: 0.6
+    textFadeMultiplier: 0
 obsidian:
+  # Galaxy layout for the product vaults: strong repel and weak links and centre pull
+  # spread the clusters out and keep the graph lively when you drag a node; small nodes,
+  # thin lines, and labels that fade in as you zoom.
+  graph:
+    repelStrength: 20
+    linkStrength: 0.25
+    centerStrength: 0.3
+    linkDistance: 300
+    nodeSizeMultiplier: 0.7
+    lineSizeMultiplier: 0.35
+    textFadeMultiplier: -1.5
+    showOrphans: true
   # Hand-written files copied into every vault (.obsidian files only when missing).
   template: config/vault
   legacy_names:
