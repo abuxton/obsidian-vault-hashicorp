@@ -21,4 +21,4 @@ jobs:
       - name: Smoke build (two small products)
         run: make sync PRODUCTS=sentinel,boundary
       - name: Build report
-        run: head -60 brain/_meta/build-report.md
+        run: head -60 vaults/hashicorp-sentinel/_meta/build-report.md vaults/hashicorp-boundary/_meta/build-report.md
