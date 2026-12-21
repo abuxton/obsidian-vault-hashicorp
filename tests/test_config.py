@@ -49,3 +49,14 @@ def test_certifications_config():
     config = load_config(CONFIG)
     certs = load_cert_config(config.adapter_options.get("certifications", {}))
     assert certs is not None
+
+
+def test_product_logos_and_graph_plugin():
+    config = load_config(CONFIG)
+    assert config.images and config.images.archive.startswith("https://")
+    with_logo = {p.slug for p in config.products.values() if p.image}
+    assert {"terraform", "vault", "consul", "nomad", "packer", "vagrant", "boundary"} <= with_logo
+    for slug in with_logo:
+        assert config.products[slug].image.endswith(".svg"), slug
+    plugin = next(p for p in config.plugins if p.id == "extended-graph")
+    assert plugin.settings["imageProperties"] == [config.images.property]

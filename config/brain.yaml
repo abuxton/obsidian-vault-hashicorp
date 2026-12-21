@@ -13,6 +13,7 @@
 #               editions     edition tags on every note: community | enterprise | hcp
 #               label        name on hubs
 #               enabled      false to skip
+#             `image` is the product's logo inside obsidian.images.archive (shown as its graph node).
 
 brain:
   name: hashicorp-brain
@@ -34,6 +35,25 @@ license:
 obsidian:
   legacy_names:
   - hcbrain
+  # Product logos on the product hubs, drawn as graph nodes by the Extended Graph plugin.
+  # The ZIP is HashiCorp's product logo pack (https://www.hashicorp.com/en/brand/hcp-product-logos),
+  # downloaded into .cache/ at build time and never committed. Logos are used unmodified; see
+  # https://www.hashicorp.com/trademark-policy before sharing a built vault.
+  images:
+    property: image
+    folder: _assets/logos
+    archive: https://www.datocms-assets.com/2885/1776347329-hashicorp-product-logos.zip
+  # Suggested community plugins: `make plugins` explains, `make plugins Y=1` installs.
+  plugins:
+    extended-graph:
+      repo: ElsaTam/obsidian-extended-graph
+      version: 2.7.6
+      description: draws the product logos as graph nodes
+      settings:
+        imageProperties: [image]
+        enableFeatures:
+          graph: {auto-enabled: true, imagesFromProperty: true}
+          localgraph: {auto-enabled: true, imagesFromProperty: true}
 adapter:
   name: mdx
   options:
@@ -57,6 +77,7 @@ products:
       and plugin SDKs.
     group: infrastructure
     color: '#7B42BC'
+    image: Product Logos/01-Terraform/Terraform/Terraform-LogoMark_onDark.svg
     sources:
     - {id: terraform, versioned: true, content_dir: docs, editions: [community], label: Terraform CLI and language}
     - {id: terraform-docs-common, versioned: false, content_dir: docs, editions: [hcp], label: HCP Terraform and shared docs}
@@ -77,13 +98,15 @@ products:
     description: Build identical machine images for multiple platforms from a single configuration.
     group: infrastructure
     color: '#02A8EF'
+    image: Product Logos/03-Packer/Packer/Packer-LogoMark_onDark.svg
     sources:
     - {id: packer, versioned: true, content_dir: content, editions: [community], label: Packer}
   nomad:
     title: Nomad
     description: Schedule and orchestrate containers and non-containerized workloads.
     group: infrastructure
-    color: '#06D092'
+    color: '#00CA8E'
+    image: Product Logos/05-Nomad/Nomad/Nomad-LogoMark_onDark.svg
     sources:
     - {id: nomad, versioned: true, content_dir: content, editions: [community, enterprise], label: Nomad}
   vagrant:
@@ -91,6 +114,7 @@ products:
     description: Build and manage portable development environments.
     group: infrastructure
     color: '#1868F2'
+    image: Product Logos/02-Vagrant/Vagrant/Vagrant-LogoMark_onDark.svg
     sources:
     - {id: vagrant, versioned: true, content_dir: content, editions: [community], label: Vagrant}
   vault:
@@ -98,6 +122,7 @@ products:
     description: Secrets management, encryption as a service and identity-based access.
     group: security
     color: '#FFCF25'
+    image: Product Logos/06-Vault/Vault/Vault-LogoMark_onDark.svg
     sources:
     - {id: vault, versioned: true, content_dir: content, editions: [community, enterprise], label: Vault}
     - {id: vault-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Dedicated}
@@ -106,6 +131,7 @@ products:
     description: Detect and remediate leaked secrets (HCP).
     group: security
     color: '#FFB000'
+    image: Product Logos/06-Vault/Vault/Vault-LogoMark_onDark.svg
     sources:
     - {id: vault-radar-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Vault Radar}
   boundary:
@@ -113,6 +139,7 @@ products:
     description: Identity-based access to hosts and services.
     group: security
     color: '#F24C53'
+    image: Product Logos/07-Boundary/Boundary/Boundary-LogoMark_onDark.svg
     sources:
     - {id: boundary, versioned: true, content_dir: content, editions: [community, enterprise], label: Boundary}
     - {id: boundary-hcp, versioned: false, content_dir: docs, editions: [hcp], label: HCP Boundary}
@@ -128,6 +155,7 @@ products:
     description: Service discovery, service mesh and network automation.
     group: networking
     color: '#E03875'
+    image: Product Logos/08-Consul/Consul/Consul-LogoMark_onDark.svg
     sources:
     - {id: consul, versioned: true, content_dir: content, editions: [community, enterprise], label: Consul}
   hcp:

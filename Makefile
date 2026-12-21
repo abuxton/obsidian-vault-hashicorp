@@ -28,6 +28,9 @@ status: ## Show which upstream versions would be imported
 open: ## Open brain/ in Obsidian. Alone it only explains; Y=1 does it; add RESTART=1 to quit a running Obsidian (macOS)
 	@$(UV) run --quiet docsbrain open $(if $(or $(Y),$(YES)),--yes,) $(if $(or $(RESTART),$(R)),--restart,)
 
+plugins: ## Explain the suggested Obsidian plugins (Extended Graph for logo nodes); Y=1 installs them
+	@$(UV) run --quiet docsbrain plugins $(if $(or $(Y),$(YES)),--yes,)
+
 test: ## Run unit tests
 	$(UV) run pytest -q
 
@@ -39,4 +42,4 @@ check: lint test ## Lint and test (what CI runs)
 clean: ## Remove the upstream cache and the virtualenv
 	rm -rf .cache .venv .pytest_cache .ruff_cache
 
-.PHONY: help setup sync fetch build status open test lint check clean
+.PHONY: help setup sync fetch build status open plugins test lint check clean

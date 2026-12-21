@@ -118,6 +118,23 @@ colour groups that every build writes from `config/taxonomy.yaml`. The snippet
 is switched on automatically; if not, enable it under Settings > Appearance >
 CSS snippets.
 
+### Product logos in the graph
+
+Each product hub carries its product logomark (`image:` property, files in
+`brain/_assets/logos/`). The logos come from HashiCorp's
+[product logo pack](https://www.hashicorp.com/en/brand/hcp-product-logos),
+downloaded into `.cache/` at build time and never committed; they are used
+unmodified, so check HashiCorp's [trademark policy](https://www.hashicorp.com/trademark-policy)
+before sharing a built vault. Sentinel, HCP, Validated Designs and the
+Well-Architected Framework have no logomark in the pack and stay coloured dots.
+
+The core graph cannot draw images, so the logos need the
+[Extended Graph](https://github.com/ElsaTam/obsidian-extended-graph) plugin.
+`make plugins` explains what it would install and `make plugins Y=1` installs
+it into the vault with images switched on. Turn on community plugins once in
+Obsidian if it asks, then reload the vault. To undo, disable or delete the
+plugin in Settings > Community plugins.
+
 The core **Bases** plugin is enabled and can build tables from the same
 properties without any community plugin.
 
