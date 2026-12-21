@@ -47,7 +47,7 @@ vaults:
   sentinel: {title: HashiCorp Sentinel, folder: hashicorp-sentinel, products: [sentinel]}
   consul: {title: HashiCorp Consul, folder: hashicorp-consul, products: [consul]}
   hcp: {title: HashiCorp Cloud Platform, folder: hashicorp-hcp, products: [hcp]}
-  validated-designs: {title: HashiCorp Validated Designs, folder: hashicorp-validated-designs, products: [validated-designs]}
+  validated-designs: {title: HashiCorp Validated Designs, folder: hashicorp-validated-designs, products: [validated-designs], hub_color: '#4B5563'}
   well-architected-framework: {title: Well-Architected Framework, folder: hashicorp-well-architected-framework,
     products: [well-architected-framework]}
 hub:
