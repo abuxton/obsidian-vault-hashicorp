@@ -5,7 +5,7 @@ installed by [uv](https://docs.astral.sh/uv/) as a dependency of this repository
 
 ```sh
 make setup                           # once: uv sync (Python + dependencies)
-make sync                            # fetch upstream and rebuild brain/
+make sync                            # fetch upstream and rebuild every vault in vaults/
 make help                            # every target
 ```
 
@@ -22,15 +22,15 @@ uv run docsbrain <command> [options]    # from the repository folder; it reads c
 | `sync` | Fetch the latest upstream, then build the brain. Use this normally. |
 | `fetch` | Update the cached upstream clone only. |
 | `build` | Rebuild from the cached clone without touching the network. |
-| `open` | Open `brain/` in the Obsidian app at Home. On its own it changes nothing: it prints what it would do on this machine. With `-y` (`make open Y=1`) it adds `brain/` to Obsidian's vault list (`obsidian.json`) and opens it. Obsidian must be closed the first time, because it only reads its vault list at start-up; `--restart` (`make open Y=1 RESTART=1`) quits it for you on macOS. |
+| `open` | Open the hub vault (`make open`) or one product vault (`make open-<product>`) in the Obsidian app at Home. On its own it changes nothing: it prints what it would do on this machine. With `-y` (`make open Y=1`) it adds the hub and every built product vault to Obsidian's vault list (`obsidian.json`) and opens it. Obsidian must be closed the first time, because it only reads its vault list at start-up; `--restart` (`make open Y=1 RESTART=1`) quits it for you on macOS. |
 | `status` | Print each source and the version that would be imported, and any upstream folders that `config/brain.yaml` does not cover. |
 
 ## Options
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-p, --products vault,terraform` | all | Only import these product slugs. Other products already in `brain/` are left alone. |
-| `-o, --out PATH` | `brain/` | Vault folder to write to. |
+| `-p, --products vault,terraform` | all | Only import these product slugs. Other products already built are left alone. `make sync VAULT=<product>` builds one product vault. |
+| `--vaults-dir PATH` | `vaults/` | Where the vaults are written. |
 | `--cache PATH` | `.cache/` | Where upstream data lives (the clone is `.cache/web-unified-docs`, set by `upstream.clone_dir`). |
 | `--offline` | off | Use the cached clone even for `sync`. |
 | `-c, --config FILE` | `config/brain.yaml` | Products, sources and adapter options. |
@@ -56,9 +56,9 @@ Make targets accept `PRODUCTS=`: `make sync PRODUCTS=vault,consul`.
 6. **Hubs.** Navigation hubs are generated from upstream `*-nav-data.json`
    files, plus a hub per product and the Home note.
 7. **Clean up.** Notes that disappeared upstream are deleted, using
-   `brain/_meta/manifest.txt`. Hand-written files are never touched.
+   `_meta/manifest.txt` in each vault. Hand-written files are never touched.
 
-After a run, read `brain/_meta/build-report.md` for warnings (missing partials,
+After a run, read each vault's `_meta/build-report.md` for warnings (missing partials,
 duplicate URLs) and the internal links that could not be resolved.
 
 ## Keeping the brain fresh
@@ -69,14 +69,14 @@ really changed. Generated notes are git-ignored and never committed.
 
 ## Using the brain with agents
 
-- Point the agent at `brain/AGENTS.md` first; it explains the layout and the
+- Point the agent at `config/vault/AGENTS.md` first; it explains the layout and the
   note properties.
-- `brain/_meta/index.jsonl` has one line per note (`note`, `title`,
+- `vaults/*/_meta/index.jsonl` has one line per note (`note`, `title`,
   `description`, `product`, `source`, `edition`, `url`). It is the cheapest way
   to find the right page:
 
   ```sh
-  grep -i '"product": "vault"' brain/_meta/index.jsonl | grep -i 'kv'
+  grep -i 'kv' vaults/hashicorp-vault/_meta/index.jsonl
   ```
 
 - Every note carries its canonical `url`, so answers can cite

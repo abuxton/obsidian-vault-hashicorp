@@ -1,8 +1,8 @@
 # Contributing
 
 Thanks for helping. The one rule that matters most: **never edit generated
-notes in `brain/` by hand**. Everything there except `brain/AGENTS.md` and
-`brain/.obsidian/` is overwritten on the next build. Fix the importer or the
+notes in `vaults/` by hand**. Everything there is overwritten on the next build;
+hand-written vault files live in `config/vault/` and are copied into every vault. Fix the importer or the
 config instead.
 
 ## Set up
@@ -26,7 +26,8 @@ config/brain.yaml      brain name, upstream, licence, adapter options (certifica
 config/taxonomy.yaml   types, edition rules, collections (validated designs),
                        colours and related products (the organiser)
 tests/                 checks that the config loads and hangs together (no network)
-brain/                 the Obsidian vault (generated, plus AGENTS.md and .obsidian/app.json etc.)
+config/vault/           hand-written files copied into every vault (AGENTS.md, .obsidian/app.json etc.)
+vaults/                 the generated Obsidian vaults: one per product plus hashicorp-hub/
 docs/                  usage and design docs
 ```
 
@@ -47,7 +48,7 @@ uv add --editable ../obsidian-vault-docsbrain   # undo with: git checkout pyproj
 3. Run `make check`.
 4. Run a real build for an affected product, for example
    `make sync PRODUCTS=terraform`, and look at:
-   - `brain/_meta/build-report.md`: warnings and unresolved links should not
+   - `vaults/hashicorp-<product>/_meta/build-report.md`: warnings and unresolved links should not
      grow without a reason;
    - a few changed notes in Obsidian.
 5. Open a pull request describing what changed in the output (before/after
