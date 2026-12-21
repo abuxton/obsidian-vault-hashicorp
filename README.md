@@ -129,6 +129,15 @@ colour groups that every build writes from `config/taxonomy.yaml`. The snippet
 is switched on automatically; if not, enable it under Settings > Appearance >
 CSS snippets.
 
+### Graph layout
+
+Every vault's graph uses a spread-out "galaxy" layout (strong repel, loose
+links, small nodes, labels that fade in on zoom), and the hub uses big, well
+spaced logo nodes. Both are set under `graph:` in `config/brain.yaml`
+(`obsidian.graph` and `hub.graph`) and applied on the next `make sync`. Reload
+the vault afterwards; changes you make in Obsidian's graph settings stick until
+those config values change.
+
 ### Product logos in the graph
 
 Each product vault's note in the hub vault, and each product hub, carries its
