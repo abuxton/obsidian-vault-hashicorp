@@ -75,10 +75,10 @@ cover. To add one:
 | Upstream | Obsidian |
 | --- | --- |
 | `@include 'x.mdx'`, `{{global}}/x.mdx` | partial inlined |
-| `<!-- BEGIN: TFC:only -->` etc. | kept only for the matching source, else removed |
+| `<!-- BEGIN: TFC:only -->` etc. | kept only for the source `adapter.options.directive_tags` maps the tag to, else removed |
 | `<Note>`, `<Tip>`, `<Warning>`, `<Highlight>` | `> [!note]`, `> [!tip]`, `> [!warning]`, `> [!info]` |
 | `<Tabs>` / `<Tab heading="X">` | one `> [!example] X` callout per tab |
-| `<EnterpriseAlert />` | `> [!info] Enterprise` (inline: "(Enterprise)"), plus `edition/enterprise` tag |
+| `<EnterpriseAlert />` | `> [!info] Enterprise` (inline: "(Enterprise)"), plus `edition/enterprise` tag (`adapter.options.badges`) |
 | other components | wrapper removed, content kept |
 | `<PLACEHOLDER>` in prose | escaped so Obsidian shows it |
 | fenced and inline code | never modified |

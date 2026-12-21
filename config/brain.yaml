@@ -84,6 +84,20 @@ adapter:
   name: mdx
   options:
     tutorials: true
+    # web-unified-docs content-exclusion blocks (<!-- BEGIN: Tag:rule -->): which source each tag
+    # belongs to (upstream scripts/prebuild/mdx-transforms/exclude-content/index.mjs).
+    directive_tags:
+      TFC: terraform-docs-common
+      TFEnterprise: terraform-enterprise
+      Vault: vault
+    # <EnterpriseAlert> marks a page as enterprise; in sources that document both community and
+    # enterprise, only pages with the badge are tagged enterprise.
+    badges:
+      EnterpriseAlert:
+        edition: enterprise
+        label: Enterprise
+        text: This feature requires an Enterprise license.
+        shared_with: community
     certifications:
       enabled: true
       index: /certifications

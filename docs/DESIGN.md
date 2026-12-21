@@ -36,7 +36,8 @@ From [hashicorp/web-unified-docs](https://github.com/hashicorp/web-unified-docs)
   `content/global/partials` with `{{global}}`/`@global`.
 - Shared Terraform pages use `<!-- BEGIN: TFC:only -->` and
   `<!-- BEGIN: TFEnterprise:only -->`; Vault uses version directives such as
-  `<!-- BEGIN: Vault:>=v1.21.x -->`.
+  `<!-- BEGIN: Vault:>=v1.21.x -->`. Which source each tag belongs to is
+  `adapter.options.directive_tags` in `config/brain.yaml`; docsbrain knows none.
 - Redirects are in `redirects.jsonc` per source.
 
 ## Vault shape

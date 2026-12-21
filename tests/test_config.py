@@ -72,3 +72,16 @@ def test_one_vault_per_product_and_a_hub():
     assert config.template and (config.template / "AGENTS.md").is_file()
     plugin = next(p for p in config.plugins if p.id == "extended-graph")
     assert plugin.hub_only
+
+
+def test_mdx_directives_and_enterprise_badge():
+    """HashiCorp-specific MDX rules live here, not in docsbrain."""
+    from docsbrain.adapters.mdx.mdx import load_badges
+
+    config = load_config(CONFIG)
+    sources = {s["id"] for p in config.products.values() for s in p.options.get("sources", [])}
+    tags = config.adapter_options["directive_tags"]
+    assert set(tags) == {"TFC", "TFEnterprise", "Vault"}
+    assert set(tags.values()) <= sources, "directive tag points at an unknown source"
+    badge = load_badges(config.adapter_options["badges"])["EnterpriseAlert"]
+    assert (badge.edition, badge.label, badge.shared_with) == ("enterprise", "Enterprise", "community")
