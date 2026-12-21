@@ -19,7 +19,7 @@ dev = ["pytest>=8", "ruff>=0.5"]
 package = false
 
 [tool.uv.sources]
-docsbrain = { git = "https://github.com/abuxton/obsidian-vault-docsbrain", rev = "0eb450d3766b212c838199e4e6a23c605157c3c1" }
+docsbrain = { git = "https://github.com/abuxton/obsidian-vault-docsbrain", tag = "v0.4.0" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
